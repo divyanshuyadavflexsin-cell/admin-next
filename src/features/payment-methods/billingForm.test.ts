@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { billingSchema, toBillingDetails, type BillingValues } from "./billingForm";
+
+const complete = (): BillingValues => ({
+  name: "Ana Perez",
+  line1: "Calle 50",
+  line2: "",
+  city: "Panama City",
+  state: "Panama",
+  country: "PA",
+  postal_code: "0801",
+  calling_code: "+507",
+  phone: "61234567",
+});
+const problems = (v: object) => {
+  const r = billingSchema.safeParse(v);
+  return r.success ? [] : r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+};
+
+describe("billing details", () => {
+  it("accepts a complete address, with or without the apartment line", () => {
+    expect(problems(complete())).toEqual([]);
+    expect(problems({ ...complete(), line2: "Apt 4" })).toEqual([]);
+  });
+
+  it("asks for the name, street, city, state, country, postcode and a phone number", () => {
+    expect(
+      problems({
+        ...complete(),
+        name: "",
+        line1: "",
+        city: "",
+        state: "",
+        country: "",
+        postal_code: "",
+        phone: "",
+      }),
+    ).toEqual([
+      "name: Cardholder name is required",
+      "line1: Street address is required",
+      "city: City is required",
+      "state: State / Province / Region is required",
+      "country: Country is required",
+      "postal_code: Postcode, PIN or ZIP code is required",
+      "phone: Phone number is required",
+    ]);
+    expect(problems({ ...complete(), phone: "12ab" })).toEqual([
+      "phone: Please enter a valid phone number",
+    ]);
+  });
+
+  it("is sent to Stripe with the dialing code in the phone and no empty apartment line", () => {
+    expect(toBillingDetails(complete())).toEqual({
+      name: "Ana Perez",
+      phone: "+50761234567",
+      address: {
+        line1: "Calle 50",
+        line2: undefined,
+        city: "Panama City",
+        state: "Panama",
+        country: "PA",
+        postal_code: "0801",
+      },
+    });
+  });
+});

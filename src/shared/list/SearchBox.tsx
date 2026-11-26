@@ -1,0 +1,59 @@
+"use client";
+
+import { Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Input } from "@/shared/ui/Input";
+
+/**
+ * Keyword search. Angular searched on the input's `change` event (blur or Enter). This also commits
+ * automatically after a short pause, and immediately on Enter.
+ */
+export function SearchBox({
+  value,
+  onCommit,
+  placeholder = "Search",
+  debounceMs = 400,
+}: {
+  value: string;
+  onCommit: (keyword: string) => void;
+  placeholder?: string;
+  debounceMs?: number;
+}) {
+  const [draft, setDraft] = useState(value);
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    // The URL changed from outside (e.g. filters were cleared): follow it.
+    setSeen(value);
+    setDraft(value);
+  }
+
+  useEffect(() => {
+    if (draft === value) return;
+    const timer = setTimeout(() => onCommit(draft), debounceMs);
+    return () => clearTimeout(timer);
+  }, [draft, value, onCommit, debounceMs]);
+
+  return (
+    <form
+      role="search"
+      className="relative w-full sm:w-64"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (draft !== value) onCommit(draft);
+      }}
+    >
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+        aria-hidden
+      />
+      <Input
+        type="search"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="pl-9"
+      />
+    </form>
+  );
+}

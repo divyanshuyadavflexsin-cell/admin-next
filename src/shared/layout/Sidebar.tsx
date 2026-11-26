@@ -1,0 +1,160 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useMemo, useState } from "react";
+import { useSessionStore } from "@/core/auth";
+import { cn } from "@/shared/utils/cn";
+import { hasActiveDescendant, isItemActive } from "./menu/active";
+import { MENU } from "./menu/menu.config";
+import { MenuIcon } from "./menu/icons";
+import type { MenuItem } from "./menu/menu.types";
+import { getVisibleMenu } from "./menu/visibility";
+import { useLayoutStore } from "./layoutStore";
+
+const titleCase = (s = "") =>
+  s.replace(/\w\S*/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
+
+export function Sidebar({ staging = false }: { staging?: boolean }) {
+  const pathname = usePathname();
+  const user = useSessionStore((s) => s.user);
+  const { collapsed, mobileOpen, setMobileOpen } = useLayoutStore();
+
+  // Chat trigger items need the chat drawer (chat migration). Until then they are not rendered.
+  const items = useMemo(
+    () => (user ? getVisibleMenu(MENU, user, { staging }).filter((i) => !i.isChatTrigger) : []),
+    [user, staging],
+  );
+
+  return (
+    <>
+      {mobileOpen && (
+        <button
+          aria-label="Close menu"
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+      <aside
+        aria-label="Main navigation"
+        className={cn(
+          "fixed bottom-0 left-0 top-[var(--header-height)] z-40 overflow-y-auto bg-sidebar text-sidebar-foreground transition-[width,transform] duration-200",
+          "w-[var(--sidebar-width)]",
+          collapsed && "lg:w-[var(--sidebar-collapsed-width)]",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+        )}
+      >
+        <nav className="py-3">
+          <ul>
+            {items.map((item) => (
+              <TopLevelItem
+                key={item.label}
+                item={item}
+                pathname={pathname}
+                collapsed={collapsed}
+              />
+            ))}
+          </ul>
+        </nav>
+      </aside>
+    </>
+  );
+}
+
+function TopLevelItem({
+  item,
+  pathname,
+  collapsed,
+}: {
+  item: MenuItem;
+  pathname: string;
+  collapsed: boolean;
+}) {
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const toggleCollapsed = useLayoutStore((s) => s.toggleCollapsed);
+
+  if (item.isTitle) {
+    return (
+      <li
+        className={cn(
+          "px-5 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-sidebar-muted",
+          collapsed && "lg:hidden",
+        )}
+      >
+        {item.label}
+      </li>
+    );
+  }
+
+  const label = titleCase(item.label);
+  const row =
+    "flex items-center gap-3 px-5 py-2.5 text-sm transition-colors hover:text-sidebar-active";
+
+  if (!item.subItems?.length) {
+    const active = isItemActive(pathname, item);
+    return (
+      <li>
+        <Link
+          href={item.link ?? "#"}
+          title={collapsed ? label : undefined}
+          aria-current={active ? "page" : undefined}
+          className={cn(row, active && "text-sidebar-active")}
+        >
+          <MenuIcon name={item.icon} className="size-[18px] shrink-0" />
+          <span className={cn(collapsed && "lg:hidden")}>{label}</span>
+        </Link>
+      </li>
+    );
+  }
+
+  const open = toggled ?? hasActiveDescendant(pathname, item);
+  const expanded = open && !collapsed;
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        title={collapsed ? label : undefined}
+        onClick={() => (collapsed ? toggleCollapsed() : setToggled(!open))}
+        className={cn(row, "w-full", open && "text-sidebar-active")}
+      >
+        <MenuIcon name={item.icon} className="size-[18px] shrink-0" />
+        <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>{label}</span>
+        <ChevronDown
+          className={cn(
+            "size-4 transition-transform",
+            expanded && "rotate-180",
+            collapsed && "lg:hidden",
+          )}
+          aria-hidden
+        />
+      </button>
+      {expanded && (
+        <ul className="pb-1">
+          {item.subItems.map((sub) => (
+            <SubItem key={`${sub.label}-${sub.link}`} item={sub} pathname={pathname} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+function SubItem({ item, pathname }: { item: MenuItem; pathname: string }) {
+  const active = isItemActive(pathname, item);
+  return (
+    <li>
+      <Link
+        href={item.link ?? "#"}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "block py-2 pl-[3.25rem] pr-5 text-[0.8125rem] text-sidebar-muted transition-colors hover:text-sidebar-active",
+          active && "text-sidebar-active",
+        )}
+      >
+        {item.label}
+      </Link>
+    </li>
+  );
+}
