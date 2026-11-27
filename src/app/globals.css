@@ -89,3 +89,15 @@ h6 {
   height: 0;
   pointer-events: none;
 }
+
+/* A thin scrollbar that only shows while the pointer (or the keyboard focus) is over the area, as the Angular admin's
+   side menu did. The space stays reserved, so nothing shifts when it appears. */
+@utility hover-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+
+  &:hover,
+  &:focus-within {
+    scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
+  }
+}

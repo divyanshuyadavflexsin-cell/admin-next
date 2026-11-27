@@ -39,7 +39,7 @@ export function Sidebar({ staging = false }: { staging?: boolean }) {
       <aside
         aria-label="Main navigation"
         className={cn(
-          "fixed bottom-0 left-0 top-[var(--header-height)] z-40 overflow-y-auto bg-sidebar text-sidebar-foreground transition-[width,transform] duration-200",
+          "hover-scrollbar fixed bottom-0 left-0 top-[var(--header-height)] z-40 overflow-y-auto bg-sidebar text-sidebar-foreground transition-[width,transform] duration-200",
           "w-[var(--sidebar-width)]",
           collapsed && "lg:w-[var(--sidebar-collapsed-width)]",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
