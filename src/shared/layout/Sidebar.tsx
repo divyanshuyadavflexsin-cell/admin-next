@@ -89,7 +89,10 @@ function TopLevelItem({
 
   const label = titleCase(item.label);
   const row =
-    "flex items-center gap-3 px-5 py-2.5 text-sm transition-colors hover:text-sidebar-active";
+    "group flex items-center gap-3 px-5 py-2.5 text-sm transition-colors hover:text-sidebar-active";
+  // Icons are dimmer than the label until the row is hovered or open (as in the Angular admin).
+  const icon =
+    "size-[18px] shrink-0 text-sidebar-icon transition-colors group-hover:text-sidebar-active";
 
   if (!item.subItems?.length) {
     const active = isItemActive(pathname, item);
@@ -101,7 +104,7 @@ function TopLevelItem({
           aria-current={active ? "page" : undefined}
           className={cn(row, active && "text-sidebar-active")}
         >
-          <MenuIcon name={item.icon} className="size-[18px] shrink-0" />
+          <MenuIcon name={item.icon} className={cn(icon, active && "text-sidebar-active")} />
           <span className={cn(collapsed && "lg:hidden")}>{label}</span>
         </Link>
       </li>
@@ -119,7 +122,7 @@ function TopLevelItem({
         onClick={() => (collapsed ? toggleCollapsed() : setToggled(!open))}
         className={cn(row, "w-full", open && "text-sidebar-active")}
       >
-        <MenuIcon name={item.icon} className="size-[18px] shrink-0" />
+        <MenuIcon name={item.icon} className={cn(icon, open && "text-sidebar-active")} />
         <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>{label}</span>
         <ChevronDown
           className={cn(

@@ -23,9 +23,10 @@
   --danger: #f46a6a;
   --ring: #556ee6;
 
-  --sidebar: #2a3042;
+  --sidebar: #153450; /* the navy of the Angular admin (sidebar and the logo block above it) */
   --sidebar-foreground: #a6b0cf;
   --sidebar-muted: #79829c;
+  --sidebar-icon: #6a7187;
   --sidebar-active: #ffffff;
   --header: #ffffff;
   --header-foreground: #555b6d;
@@ -78,6 +79,7 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-icon: var(--sidebar-icon);
   --color-sidebar-active: var(--sidebar-active);
   --color-header: var(--header);
   --color-header-foreground: var(--header-foreground);
