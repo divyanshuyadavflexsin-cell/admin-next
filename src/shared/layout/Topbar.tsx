@@ -19,15 +19,18 @@ export function Topbar() {
       {/* The dark block above the sidebar holds the logo and the menu button (the logo has a white wordmark, so it always sits on the sidebar color, as in Angular). Collapsed, the logo becomes its feather (as in the Angular admin) and the button sits next to it. */}
       <div
         className={cn(
-          "relative flex h-full shrink-0 items-center gap-1 bg-sidebar transition-[width] duration-200 lg:overflow-hidden",
+          "flex h-full shrink-0 items-center gap-1 bg-sidebar transition-[width] duration-200 lg:overflow-hidden",
           collapsed
             ? "lg:w-[var(--sidebar-collapsed-width)] lg:justify-start lg:gap-0 lg:pl-1"
-            : "lg:w-[var(--sidebar-width)] lg:justify-center",
+            : "lg:w-[var(--sidebar-width)] lg:justify-between",
         )}
       >
         <Link
           href={HOME_PATH}
-          className={cn("shrink-0 pl-5 pr-2", collapsed ? "lg:p-0" : "lg:px-0")}
+          className={cn(
+            "shrink-0 pl-5 pr-2",
+            collapsed ? "lg:p-0" : "lg:flex lg:flex-1 lg:justify-center lg:px-0",
+          )}
         >
           <Image
             src="/images/db-logo.png"
@@ -57,9 +60,7 @@ export function Topbar() {
           }
           className={cn(
             "mr-3 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-sidebar-foreground hover:bg-white/10 hover:text-sidebar-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-            collapsed
-              ? "lg:mr-0 lg:size-8"
-              : "lg:absolute lg:right-3 lg:top-1/2 lg:mr-0 lg:-translate-y-1/2",
+            collapsed ? "lg:mr-0 lg:size-8" : "lg:mr-3",
           )}
         >
           <Menu className="size-5" />
