@@ -1,6 +1,8 @@
+import { RouteParams } from "@/shared/routing/RouteParams";
 import { StaffForm } from "@/features/staff/StaffForm";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return <StaffForm staffId={Number(id)} />;
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <RouteParams params={params}>{({ id }) => <StaffForm staffId={Number(id)} />}</RouteParams>
+  );
 }

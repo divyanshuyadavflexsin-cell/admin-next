@@ -1,6 +1,10 @@
+import { RouteParams } from "@/shared/routing/RouteParams";
 import { AttributeValuesPage } from "@/features/attributes/AttributeValuesPage";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return <AttributeValuesPage attributeId={Number(id)} />;
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <RouteParams params={params}>
+      {({ id }) => <AttributeValuesPage attributeId={Number(id)} />}
+    </RouteParams>
+  );
 }
