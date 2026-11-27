@@ -16,42 +16,50 @@ export function Topbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex h-[var(--header-height)] items-center border-b border-border bg-header shadow-card">
-      {/* The logo has a white wordmark, so it always sits on the sidebar color (as in Angular). */}
+      {/* The dark block above the sidebar holds the logo and the menu button (the logo has a white wordmark, so it always sits on the sidebar color, as in Angular). Collapsed, the logo becomes its feather (as in the Angular admin) and the button sits next to it. */}
       <div
         className={cn(
-          "flex h-full items-center overflow-hidden bg-sidebar transition-[width] duration-200",
-          collapsed ? "lg:w-[var(--sidebar-collapsed-width)]" : "lg:w-[var(--sidebar-width)]",
+          "flex h-full shrink-0 items-center gap-1 bg-sidebar transition-[width] duration-200 lg:justify-between lg:overflow-hidden",
+          collapsed
+            ? "lg:w-[var(--sidebar-collapsed-width)] lg:justify-start lg:gap-0 lg:pl-1"
+            : "lg:w-[var(--sidebar-width)]",
         )}
       >
-        <Link
-          href={HOME_PATH}
-          className={cn(
-            "shrink-0 px-5",
-            collapsed && "lg:ml-[17px] lg:w-9 lg:overflow-hidden lg:px-0",
-          )}
-        >
+        <Link href={HOME_PATH} className={cn("shrink-0 pl-5 pr-2", collapsed && "lg:p-0")}>
           <Image
             src="/images/db-logo.png"
             alt="Pantheia"
             width={110}
             height={53}
             priority
-            className="h-10 w-auto max-w-none"
+            className={cn("h-10 w-auto max-w-none", collapsed && "lg:hidden")}
+          />
+          {/* Collapsed: only the feather (its own picture, cut from the logo). */}
+          <Image
+            src="/images/db-logo-feather.png"
+            alt=""
+            width={44}
+            height={26}
+            aria-hidden
+            className={cn("hidden h-auto w-8", collapsed && "lg:block")}
           />
         </Link>
+        <button
+          type="button"
+          aria-label="Toggle menu"
+          onClick={() =>
+            window.matchMedia("(min-width: 1024px)").matches
+              ? toggleCollapsed()
+              : setMobileOpen(!mobileOpen)
+          }
+          className={cn(
+            "mr-3 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-sidebar-foreground hover:bg-white/10 hover:text-sidebar-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+            collapsed && "lg:mr-0 lg:size-8",
+          )}
+        >
+          <Menu className="size-5" />
+        </button>
       </div>
-      <button
-        type="button"
-        aria-label="Toggle menu"
-        onClick={() =>
-          window.matchMedia("(min-width: 1024px)").matches
-            ? toggleCollapsed()
-            : setMobileOpen(!mobileOpen)
-        }
-        className="ml-2 inline-flex size-10 items-center justify-center rounded-md text-header-foreground hover:bg-surface-muted"
-      >
-        <Menu className="size-5" />
-      </button>
       <div className="ml-auto flex items-center gap-1 pr-4">
         <CountrySwitcher />
         <FullscreenButton />
