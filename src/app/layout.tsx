@@ -13,7 +13,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Theia Admin",
+  title: "Pantheia Admin",
   robots: { index: false, follow: false }, // admin panel: never indexed
 };
 
