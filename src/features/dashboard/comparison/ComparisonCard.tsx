@@ -34,7 +34,8 @@ export function ComparisonCard() {
   const canPickVendors = userType === "admin" || userType === "sub_admin";
   const [type, setType] = useState<ComparisonType>("custom");
   const [withSecond, setWithSecond] = useState(false);
-  const [splitByVendor, setSplitByVendor] = useState(false);
+  // As in the old admin, an admin sees a line for each vendor unless they ask for everything as one.
+  const [combine, setCombine] = useState(false);
   const [inputs, setInputs] = useState<[PeriodInput, PeriodInput]>([EMPTY_PERIOD, EMPTY_PERIOD]);
   const [filters, setFilters] = useState<[FilterState, FilterState]>([
     EMPTY_FILTERS,
@@ -60,7 +61,7 @@ export function ComparisonCard() {
     );
 
   function generate() {
-    const built = buildRequest(type, inputs, filters, withSecond, canPickVendors && splitByVendor);
+    const built = buildRequest(type, inputs, filters, withSecond, canPickVendors && !combine);
     setProblem(built.ok ? null : built.message);
     if (built.ok) comparison.mutate(built.body);
   }
@@ -75,6 +76,9 @@ export function ComparisonCard() {
             {canPickVendors
               ? "Showing the sales of all vendors in this country. Narrow them with the filters."
               : "Showing the sales of your store only."}{" "}
+            {canPickVendors
+              ? "Each vendor gets its own line: the ones you pick, or else the 5 with the most sales."
+              : ""}{" "}
             Pick the dates, add filters, and press Generate.
           </p>
         </div>
@@ -135,10 +139,10 @@ export function ComparisonCard() {
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                checked={splitByVendor}
-                onChange={(e) => setSplitByVendor(e.target.checked)}
+                checked={combine}
+                onChange={(e) => setCombine(e.target.checked)}
               />
-              Show each vendor separately (top 10 by sales)
+              Combine all vendors into one line
             </label>
           )}
           <Button type="button" onClick={generate} disabled={comparison.isPending}>
