@@ -6,6 +6,7 @@ import { LOGIN_PATH, logout, useSessionStore } from "@/core/auth";
 import { Loader } from "@/shared/ui/Loader";
 import { cn } from "@/shared/utils/cn";
 import { useLayoutStore } from "./layoutStore";
+import { RouteGuard } from "./RouteGuard";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { useSessionReady } from "./useSessionReady";
@@ -41,7 +42,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       >
         {/* Always rendered (Next must see the page), but hidden until the saved profile has loaded. */}
         <div className={cn("p-6", !(ready && user) && "invisible")}>
-          <Suspense fallback={<Loader />}>{children}</Suspense>
+          <Suspense fallback={<Loader />}>
+            <RouteGuard>{children}</RouteGuard>
+          </Suspense>
         </div>
       </main>
     </div>
