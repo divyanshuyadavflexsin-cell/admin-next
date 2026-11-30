@@ -13,16 +13,27 @@ export interface ComparisonPoint extends Figures {
   /** `2026-03-05` for a day, `2026-03` for a month. */
   date: string;
 }
+/** The parts of a period's sales: how much each category, vendor, gender... brought in. */
+export type Dimension = "category" | "vendor" | "gender" | "age_group" | "state" | "product";
+export interface BreakdownRow {
+  label: string;
+  sales: number;
+  orders: number;
+  units: number;
+}
 export interface ComparisonPeriod {
   index: number;
   from: string;
   to: string;
   points: ComparisonPoint[];
   totals: Figures;
+  breakdowns: Partial<Record<Dimension, BreakdownRow[]>>;
 }
 /** `POST vendor/sales-comparison`: one entry for each period, with a point for every day or month. */
 export interface ComparisonResult {
   granularity: "day" | "month";
+  /** Whose sales these are: "All vendors" for an admin, "Your store only" for a vendor. */
+  scope: string;
   metrics: { value: MetricKey; label: string }[];
   periods: ComparisonPeriod[];
 }

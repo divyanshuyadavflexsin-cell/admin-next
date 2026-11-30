@@ -68,7 +68,15 @@ export function ComparisonCard() {
     <Card>
       <CardBody className="space-y-5">
         {comparison.isPending && <Loader />}
-        <h2 className="text-base font-semibold">Sales Metrics by Category</h2>
+        <div>
+          <h2 className="text-base font-semibold">Sales Metrics by Category</h2>
+          <p className="text-sm text-muted">
+            {canPickVendors
+              ? "Showing the sales of all vendors in this country. Narrow them with the filters."
+              : "Showing the sales of your store only."}{" "}
+            Pick the dates, add filters, and press Generate.
+          </p>
+        </div>
 
         <div className="space-y-1">
           <span className="text-sm font-medium text-heading">Date Range</span>

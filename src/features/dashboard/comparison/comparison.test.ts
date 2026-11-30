@@ -1,3 +1,4 @@
+import { barData, percentChange, pieData } from "./breakdownData";
 import { describe, expect, it } from "vitest";
 import { comparisonChart, comparisonCsvRows, formatMetric } from "./chartData";
 import {
@@ -9,7 +10,7 @@ import {
   windowOf,
   type PeriodInput,
 } from "./periods";
-import type { ComparisonPoint, ComparisonResult } from "./types";
+import type { ComparisonPeriod, ComparisonPoint, ComparisonResult } from "./types";
 
 const input = (patch: Partial<PeriodInput>): PeriodInput => ({ ...EMPTY_PERIOD, ...patch });
 const BOTH = [EMPTY_FILTERS, EMPTY_FILTERS] as const;
@@ -120,6 +121,7 @@ describe("comparisonChart", () => {
   it("lines two periods up by position and labels the days by number", () => {
     const result: ComparisonResult = {
       granularity: "day",
+      scope: "All vendors",
       metrics: METRICS,
       periods: [
         {
@@ -128,6 +130,7 @@ describe("comparisonChart", () => {
           to: "2026-03-02",
           points: [point("2026-03-01", 5), point("2026-03-02", 7)],
           totals,
+          breakdowns: {},
         },
         {
           index: 2,
@@ -135,6 +138,7 @@ describe("comparisonChart", () => {
           to: "2026-04-03",
           points: [point("2026-04-01", 1), point("2026-04-02", 2), point("2026-04-03", 3)],
           totals,
+          breakdowns: {},
         },
       ],
     };
@@ -150,6 +154,7 @@ describe("comparisonChart", () => {
   it("labels a year by month name and writes every metric to the CSV", () => {
     const result: ComparisonResult = {
       granularity: "month",
+      scope: "All vendors",
       metrics: METRICS,
       periods: [
         {
@@ -158,6 +163,7 @@ describe("comparisonChart", () => {
           to: "2026-02-28",
           points: [point("2026-01", 5), point("2026-02", 9)],
           totals,
+          breakdowns: {},
         },
       ],
     };
@@ -172,5 +178,46 @@ describe("comparisonChart", () => {
   it("shows money with a dollar sign and counts without", () => {
     expect(formatMetric("total_sales", 1234.5)).toBe("$1,234.50");
     expect(formatMetric("total_orders", 1234)).toBe("1,234");
+  });
+});
+
+describe("breakdowns", () => {
+  const row = (label: string, sales: number, orders = 1, units = 1) => ({
+    label,
+    sales,
+    orders,
+    units,
+  });
+  const period = (index: number, rows: ReturnType<typeof row>[]): ComparisonPeriod => ({
+    index,
+    from: "2026-03-01",
+    to: "2026-03-31",
+    points: [],
+    totals,
+    breakdowns: { category: rows },
+  });
+
+  it("drops the labels that sold nothing from a pie", () => {
+    const pie = pieData(period(1, [row("Shoes", 30), row("Hats", 0)]), "category", "sales");
+    expect(pie).toEqual({ labels: ["Shoes"], series: [30] });
+  });
+
+  it("lines two periods up on the same labels, the biggest first, with zero where one had no sales", () => {
+    const bars = barData(
+      [period(1, [row("Hats", 5), row("Shoes", 30)]), period(2, [row("Hats", 20)])],
+      "category",
+      "sales",
+    );
+    expect(bars.labels).toEqual(["Shoes", "Hats"]);
+    expect(bars.series).toEqual([
+      { name: "Period 1", data: [30, 5] },
+      { name: "Period 2", data: [0, 20] },
+    ]);
+  });
+
+  it("works out the change in percent, and nothing when the first period is zero", () => {
+    expect(percentChange(200, 250)).toBe(25);
+    expect(percentChange(200, 150)).toBe(-25);
+    expect(percentChange(0, 10)).toBeNull();
   });
 });

@@ -8,6 +8,8 @@ import { Field } from "@/shared/forms/Field";
 import { notify } from "@/shared/notify/notifier";
 import { Button } from "@/shared/ui/Button";
 import { NativeSelect } from "@/shared/ui/NativeSelect";
+import { BreakdownCharts } from "./BreakdownCharts";
+import { SummaryTiles } from "./SummaryTiles";
 import { comparisonChart, comparisonCsvRows, formatMetric, isMoney } from "./chartData";
 import type { ComparisonResult, MetricKey } from "./types";
 
@@ -79,16 +81,7 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
         </div>
       </div>
 
-      <ul className="flex flex-wrap gap-x-8 gap-y-1 text-sm" aria-label={`${label} totals`}>
-        {result.periods.map((p) => (
-          <li key={p.index}>
-            <span className="text-muted">
-              Period {p.index} ({p.from} to {p.to}):
-            </span>{" "}
-            <strong>{formatMetric(metric, p.totals[metric])}</strong>
-          </li>
-        ))}
-      </ul>
+      <SummaryTiles result={result} />
 
       <ApexChart
         id={CHART_ID}
@@ -122,6 +115,7 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
           tooltip: { y: { formatter: (v: number) => formatMetric(metric, v) } },
         }}
       />
+      <BreakdownCharts result={result} />
     </div>
   );
 }
