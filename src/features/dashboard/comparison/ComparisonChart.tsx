@@ -125,7 +125,7 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
           colors: perVendor ? VENDOR_COLORS : [colors.primary, colors.warning],
           stroke: { curve: "smooth", width: type === "bar" || type === "scatter" ? 0 : 3 },
           dataLabels: { enabled: false },
-          legend: { position: perVendor ? "right" : "bottom" },
+          legend: { position: perVendor ? "right" : "bottom", showForSingleSeries: true },
           plotOptions: { bar: { columnWidth: "55%", borderRadius: 3 } },
           xaxis:
             type === "scatter"
