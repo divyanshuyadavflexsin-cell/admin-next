@@ -138,13 +138,18 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
           yaxis: {
             title: { text: label },
             labels: {
-              formatter: (v: number) =>
-                isMoney(metric)
-                  ? `$${Math.round(v).toLocaleString("en-US")}`
-                  : String(Math.round(v)),
+              formatter: (v: number | null) =>
+                v == null
+                  ? ""
+                  : isMoney(metric)
+                    ? `$${Math.round(v).toLocaleString("en-US")}`
+                    : String(Math.round(v)),
             },
           },
-          tooltip: { y: { formatter: (v: number) => formatMetric(metric, v) } },
+          // A hidden series (a click on its name in the legend) has no value to show.
+          tooltip: {
+            y: { formatter: (v: number | null) => (v == null ? "" : formatMetric(metric, v)) },
+          },
         }}
       />
       <BreakdownCharts result={result} />

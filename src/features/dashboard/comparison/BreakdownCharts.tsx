@@ -113,7 +113,7 @@ export function BreakdownCharts({ result }: { result: ComparisonResult }) {
                     : String(Math.round(Number(v))),
               },
             },
-            tooltip: { y: { formatter: (v: number) => show(v) } },
+            tooltip: { y: { formatter: (v: number | null) => (v == null ? "" : show(v)) } },
           }}
         />
       ) : (
@@ -139,8 +139,13 @@ export function BreakdownCharts({ result }: { result: ComparisonResult }) {
                       labels: pie.labels,
                       colors: palette,
                       legend: { position: "bottom" },
-                      dataLabels: { enabled: true, formatter: (v: number) => `${Math.round(v)}%` },
-                      tooltip: { y: { formatter: (v: number) => show(v) } },
+                      dataLabels: {
+                        enabled: true,
+                        formatter: (v: string | number | number[]) => `${Math.round(Number(v))}%`,
+                      },
+                      tooltip: {
+                        y: { formatter: (v: number | null) => (v == null ? "" : show(v)) },
+                      },
                     }}
                   />
                 )}
