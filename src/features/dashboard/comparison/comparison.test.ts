@@ -1,6 +1,12 @@
 import { barData, percentChange, pieData } from "./breakdownData";
 import { describe, expect, it } from "vitest";
-import { comparisonChart, comparisonCsvRows, formatMetric, vendorChart } from "./chartData";
+import {
+  comparisonChart,
+  comparisonCsvRows,
+  emptyPeriods,
+  formatMetric,
+  vendorChart,
+} from "./chartData";
 import {
   buildRequest,
   EMPTY_FILTERS,
@@ -265,5 +271,22 @@ describe("vendorChart", () => {
       { name: "Bo - Period 1", data: [7, 0] },
       { name: "Ann - Period 2", data: [9, 0] },
     ]);
+  });
+});
+
+describe("emptyPeriods", () => {
+  it("finds the periods with no orders at all", () => {
+    const none = { ...totals, total_orders: 0 }; // (the shared `totals` has one order)
+    const busy = { ...totals, total_orders: 3 };
+    const result: ComparisonResult = {
+      granularity: "day",
+      scope: "All vendors",
+      metrics: METRICS,
+      periods: [
+        { index: 1, from: "a", to: "b", points: [], totals: none, breakdowns: {} },
+        { index: 2, from: "c", to: "d", points: [], totals: busy, breakdowns: {} },
+      ],
+    };
+    expect(emptyPeriods(result).map((p) => p.index)).toEqual([1]);
   });
 });

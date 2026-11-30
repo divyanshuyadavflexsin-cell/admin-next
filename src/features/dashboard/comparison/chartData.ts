@@ -56,10 +56,13 @@ export function vendorChart(
   return {
     categories: base.categories,
     series: result.periods.flatMap((p) =>
-      (p.vendor_series ?? []).map((v) => ({
-        name: `${v.name} - Period ${p.index}`,
-        data: v.points.map((point) => point[metric]),
-      })),
+      p.vendor_series?.length
+        ? p.vendor_series.map((v) => ({
+            name: `${v.name} - Period ${p.index}`,
+            data: v.points.map((point) => point[metric]),
+          }))
+        : // A period nobody bought in still gets a line, so the legend shows it was compared.
+          [{ name: `Period ${p.index} - no sales`, data: p.points.map(() => 0) }],
     ),
   };
 }
@@ -81,3 +84,7 @@ export function comparisonCsvRows(result: ComparisonResult): (string | number)[]
 
 /** The period's total for a metric, for the line under the chart. */
 export const totalOf = (totals: Figures, metric: MetricKey) => totals[metric];
+
+/** The periods in which nothing was sold or cancelled, so the page can say so instead of showing a flat line. */
+export const emptyPeriods = (result: ComparisonResult) =>
+  result.periods.filter((p) => p.totals.total_orders === 0 && p.totals.cancelled_orders === 0);

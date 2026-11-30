@@ -13,6 +13,7 @@ import { SummaryTiles } from "./SummaryTiles";
 import {
   comparisonChart,
   comparisonCsvRows,
+  emptyPeriods,
   formatMetric,
   isMoney,
   vendorChart,
@@ -104,6 +105,15 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
       </div>
 
       <SummaryTiles result={result} />
+      {emptyPeriods(result).map((p) => (
+        <p
+          key={p.index}
+          role="status"
+          className="rounded-md bg-surface-muted px-3 py-2 text-sm text-muted"
+        >
+          No sales in Period {p.index} ({p.from} to {p.to}), so it shows as zero.
+        </p>
+      ))}
 
       <ApexChart
         id={CHART_ID}
