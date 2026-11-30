@@ -9,12 +9,9 @@ import { isRouteAllowed } from "./menu/access";
 export function RouteGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const user = useSessionStore((s) => s.user);
-  if (
-    !user ||
-    isRouteAllowed(pathname, { user_type: user.user_type, permissions: user.permissions })
-  ) {
-    return <>{children}</>;
-  }
+  if (!user) return <>{children}</>;
+  const viewer = { user_type: user.user_type, permissions: user.permissions };
+  if (isRouteAllowed(pathname, viewer)) return <>{children}</>;
   return (
     <div
       role="alert"
