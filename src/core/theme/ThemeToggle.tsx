@@ -2,10 +2,20 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
+
+/** False while the server renders and during hydration, true after: the saved theme is only known in the browser. */
+const useMounted = () =>
+  useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const next = resolvedTheme === "dark" ? "light" : "dark";
+  // The label must match the server's HTML on first render (it cannot know the saved theme), so it waits for the browser.
+  const next = useMounted() && resolvedTheme === "dark" ? "light" : "dark";
   return (
     <button
       type="button"
