@@ -39,7 +39,7 @@ export function PeriodFilters({
   canPickVendors: boolean;
 }) {
   const vendors = useVendors(canPickVendors);
-  const customers = useCustomers(value.vendorIds);
+  const customers = useCustomers(value.vendorIds, !canPickVendors);
   const products = useProducts(value.vendorIds);
   const categories = useCategories("");
   const subcategories = useCategories(value.categoryId, Boolean(value.categoryId));
@@ -101,14 +101,17 @@ export function PeriodFilters({
             />
           </Field>
         )}
-        <Field label="Customer">
-          <MultiSelect
-            options={customerOptions}
-            values={value.customerIds}
-            allLabel="All Customers"
-            onChange={(customerIds) => onChange({ customerIds })}
-          />
-        </Field>
+        {/* As in the old admin: an admin narrows by vendor, a vendor by customer. */}
+        {!canPickVendors && (
+          <Field label="Customer">
+            <MultiSelect
+              options={customerOptions}
+              values={value.customerIds}
+              allLabel="All Customers"
+              onChange={(customerIds) => onChange({ customerIds })}
+            />
+          </Field>
+        )}
         <Field label="Category">
           <Combobox
             options={categoryOptions}

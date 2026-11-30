@@ -32,8 +32,9 @@ export const useCategories = (parentId: string, enabled = true) =>
     staleTime: 5 * MINUTE,
   });
 
-export const useCustomers = (vendorIds: string[]) =>
+export const useCustomers = (vendorIds: string[], enabled = true) =>
   useQuery({
+    enabled,
     queryKey: key("customers", vendorIds),
     queryFn: ({ signal }) => fetchCustomers(vendorIds, signal),
     staleTime: MINUTE,
