@@ -34,28 +34,42 @@ export function RoleListPage() {
     {
       key: "actions",
       header: "Action",
-      cell: (r) => (
-        <div className="flex gap-2">
-          <Can module={MODULE} action="EDIT">
-            <Button asChild size="sm" variant="primary" aria-label={`Edit ${r.name}`} title="Edit">
-              <Link href={`/role-management/edit-role/${r.id}`}>
-                <Pencil className="size-4" aria-hidden />
-              </Link>
-            </Button>
-          </Can>
-          <Can module={MODULE} action="DELETE">
-            <Button
-              size="sm"
-              variant="danger"
-              onClick={() => onDelete(r)}
-              aria-label={`Delete ${r.name}`}
-              title="Delete"
-            >
-              <Trash2 className="size-4" aria-hidden />
-            </Button>
-          </Can>
-        </div>
-      ),
+      cell: (r) =>
+        r.editable === false ? (
+          <span
+            className="text-sm text-muted"
+            title="Only the person who created this role, or an administrator, can change it"
+          >
+            View only
+          </span>
+        ) : (
+          <div className="flex gap-2">
+            <Can module={MODULE} action="EDIT">
+              <Button
+                asChild
+                size="sm"
+                variant="primary"
+                aria-label={`Edit ${r.name}`}
+                title="Edit"
+              >
+                <Link href={`/role-management/edit-role/${r.id}`}>
+                  <Pencil className="size-4" aria-hidden />
+                </Link>
+              </Button>
+            </Can>
+            <Can module={MODULE} action="DELETE">
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => onDelete(r)}
+                aria-label={`Delete ${r.name}`}
+                title="Delete"
+              >
+                <Trash2 className="size-4" aria-hidden />
+              </Button>
+            </Can>
+          </div>
+        ),
     },
   ];
 

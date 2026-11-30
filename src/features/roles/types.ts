@@ -15,6 +15,8 @@ export interface Role {
   name: string;
   /** The name of whoever created the role. */
   guard_name: string;
+  /** May the signed-in user change or delete it? Only the roles they made (an admin: any with an owner). */
+  editable?: boolean;
   created_at: string | null;
   permission: PermissionModule[];
 }
