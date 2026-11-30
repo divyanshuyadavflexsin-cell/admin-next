@@ -10,11 +10,29 @@ import { Button } from "@/shared/ui/Button";
 import { NativeSelect } from "@/shared/ui/NativeSelect";
 import { BreakdownCharts } from "./BreakdownCharts";
 import { SummaryTiles } from "./SummaryTiles";
-import { comparisonChart, comparisonCsvRows, formatMetric, isMoney } from "./chartData";
+import {
+  comparisonChart,
+  comparisonCsvRows,
+  formatMetric,
+  isMoney,
+  vendorChart,
+} from "./chartData";
 import type { ComparisonResult, MetricKey } from "./types";
 
 const CHART_ID = "salesComparisonChart";
 const FORMATS: ChartFormat[] = ["svg", "png", "pdf", "csv"];
+const VENDOR_COLORS = [
+  "#556ee6",
+  "#34c38f",
+  "#f1b44c",
+  "#50a5f1",
+  "#f46a6a",
+  "#ffa500",
+  "#20c997",
+  "#e83e8c",
+  "#a29bfe",
+  "#74788d",
+];
 const TYPES = [
   { value: "line", label: "Line Chart" },
   { value: "bar", label: "Bar Chart" },
@@ -28,7 +46,11 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
   const colors = useChartColors();
   const [metric, setMetric] = useState<MetricKey>("total_sales");
   const [type, setType] = useState<ChartType>("line");
-  const data = useMemo(() => comparisonChart(result, metric), [result, metric]);
+  const perVendor = useMemo(() => vendorChart(result, metric), [result, metric]);
+  const data = useMemo(
+    () => perVendor ?? comparisonChart(result, metric),
+    [perVendor, result, metric],
+  );
   const label = result.metrics.find((m) => m.value === metric)?.label ?? metric;
   const byMonth = result.granularity === "month";
   // A scatter chart needs a number for each point on the horizontal axis (its position).
@@ -90,10 +112,10 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
         label={`${label}: ${result.periods.length === 1 ? "one period" : "two periods compared"}`}
         series={series}
         options={{
-          colors: [colors.primary, colors.warning],
+          colors: perVendor ? VENDOR_COLORS : [colors.primary, colors.warning],
           stroke: { curve: "smooth", width: type === "bar" || type === "scatter" ? 0 : 3 },
           dataLabels: { enabled: false },
-          legend: { position: "bottom" },
+          legend: { position: perVendor ? "right" : "bottom" },
           plotOptions: { bar: { columnWidth: "55%", borderRadius: 3 } },
           xaxis:
             type === "scatter"

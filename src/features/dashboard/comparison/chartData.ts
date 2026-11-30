@@ -43,6 +43,27 @@ export function comparisonChart(result: ComparisonResult, metric: MetricKey): Co
   };
 }
 
+/**
+ * A line for each vendor of each period ("Vendor - Period 1"), when the result was asked for by vendor. The periods
+ * still line up by position, as in `comparisonChart`.
+ */
+export function vendorChart(
+  result: ComparisonResult,
+  metric: MetricKey,
+): ComparisonChartData | null {
+  if (!result.periods.some((p) => p.vendor_series?.length)) return null;
+  const base = comparisonChart(result, metric);
+  return {
+    categories: base.categories,
+    series: result.periods.flatMap((p) =>
+      (p.vendor_series ?? []).map((v) => ({
+        name: `${v.name} - Period ${p.index}`,
+        data: v.points.map((point) => point[metric]),
+      })),
+    ),
+  };
+}
+
 /** One line for every point of every period, with all the metrics (for the CSV download). */
 export function comparisonCsvRows(result: ComparisonResult): (string | number)[][] {
   const metrics = result.metrics;

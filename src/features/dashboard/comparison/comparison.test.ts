@@ -1,6 +1,6 @@
 import { barData, percentChange, pieData } from "./breakdownData";
 import { describe, expect, it } from "vitest";
-import { comparisonChart, comparisonCsvRows, formatMetric } from "./chartData";
+import { comparisonChart, comparisonCsvRows, formatMetric, vendorChart } from "./chartData";
 import {
   buildRequest,
   EMPTY_FILTERS,
@@ -219,5 +219,51 @@ describe("breakdowns", () => {
     expect(percentChange(200, 250)).toBe(25);
     expect(percentChange(200, 150)).toBe(-25);
     expect(percentChange(0, 10)).toBeNull();
+  });
+});
+
+describe("vendorChart", () => {
+  const period = (index: number, vendors: [string, number][]): ComparisonPeriod => ({
+    index,
+    from: "2026-03-01",
+    to: "2026-03-02",
+    points: [point("2026-03-01", 1), point("2026-03-02", 2)],
+    totals,
+    breakdowns: {},
+    vendor_series: vendors.map(([name, sales], i) => ({
+      vendor_id: i + 1,
+      name,
+      points: [point("2026-03-01", sales), point("2026-03-02", 0)],
+    })),
+  });
+
+  it("has nothing to draw when the result was not asked for by vendor", () => {
+    const plain: ComparisonResult = {
+      granularity: "day",
+      scope: "All vendors",
+      metrics: METRICS,
+      periods: [{ ...period(1, []), vendor_series: undefined }],
+    };
+    expect(vendorChart(plain, "total_sales")).toBeNull();
+  });
+
+  it("draws a line for each vendor of each period, named after both", () => {
+    const result: ComparisonResult = {
+      granularity: "day",
+      scope: "All vendors",
+      metrics: METRICS,
+      periods: [
+        period(1, [
+          ["Ann", 5],
+          ["Bo", 7],
+        ]),
+        period(2, [["Ann", 9]]),
+      ],
+    };
+    expect(vendorChart(result, "total_sales")?.series).toEqual([
+      { name: "Ann - Period 1", data: [5, 0] },
+      { name: "Bo - Period 1", data: [7, 0] },
+      { name: "Ann - Period 2", data: [9, 0] },
+    ]);
   });
 });

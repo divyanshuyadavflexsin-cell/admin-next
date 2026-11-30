@@ -108,6 +108,7 @@ export function buildRequest(
   inputs: readonly [PeriodInput, PeriodInput],
   filters: readonly [FilterState, FilterState],
   withSecond: boolean,
+  splitByVendor = false,
 ): BuildResult {
   const periods: ComparisonRequest["periods"] = [];
   for (const index of withSecond ? [0, 1] : [0]) {
@@ -116,5 +117,12 @@ export function buildRequest(
     if (span.from > span.to) return { ok: false, message: "Start date cannot be after end date." };
     periods.push({ ...span, filters: toApiFilters(filters[index]) });
   }
-  return { ok: true, body: { granularity: type === "year" ? "month" : "day", periods } };
+  return {
+    ok: true,
+    body: {
+      granularity: type === "year" ? "month" : "day",
+      periods,
+      ...(splitByVendor ? { split_by_vendor: true } : {}),
+    },
+  };
 }

@@ -28,6 +28,8 @@ export interface ComparisonPeriod {
   points: ComparisonPoint[];
   totals: Figures;
   breakdowns: Partial<Record<Dimension, BreakdownRow[]>>;
+  /** With `split_by_vendor`: the same points for each of the top vendors on their own. */
+  vendor_series?: { vendor_id: number; name: string; points: ComparisonPoint[] }[];
 }
 /** `POST vendor/sales-comparison`: one entry for each period, with a point for every day or month. */
 export interface ComparisonResult {
@@ -40,6 +42,8 @@ export interface ComparisonResult {
 
 export interface ComparisonRequest {
   granularity: "day" | "month";
+  /** An admin can ask for a line for each vendor. */
+  split_by_vendor?: boolean;
   periods: { from: string; to: string; filters: Record<string, unknown> }[];
 }
 

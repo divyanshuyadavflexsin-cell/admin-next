@@ -34,6 +34,7 @@ export function ComparisonCard() {
   const canPickVendors = userType === "admin" || userType === "sub_admin";
   const [type, setType] = useState<ComparisonType>("custom");
   const [withSecond, setWithSecond] = useState(false);
+  const [splitByVendor, setSplitByVendor] = useState(false);
   const [inputs, setInputs] = useState<[PeriodInput, PeriodInput]>([EMPTY_PERIOD, EMPTY_PERIOD]);
   const [filters, setFilters] = useState<[FilterState, FilterState]>([
     EMPTY_FILTERS,
@@ -59,7 +60,7 @@ export function ComparisonCard() {
     );
 
   function generate() {
-    const built = buildRequest(type, inputs, filters, withSecond);
+    const built = buildRequest(type, inputs, filters, withSecond, canPickVendors && splitByVendor);
     setProblem(built.ok ? null : built.message);
     if (built.ok) comparison.mutate(built.body);
   }
@@ -130,6 +131,16 @@ export function ComparisonCard() {
             )}
             {withSecond ? "Hide Period 2" : "Compare Period 2"}
           </Button>
+          {canPickVendors && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={splitByVendor}
+                onChange={(e) => setSplitByVendor(e.target.checked)}
+              />
+              Show each vendor separately (top 10 by sales)
+            </label>
+          )}
           <Button type="button" onClick={generate} disabled={comparison.isPending}>
             <Play className="size-4" aria-hidden /> Generate
           </Button>
