@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { ThemeToggle } from "@/core/theme/ThemeToggle";
 import { Button } from "@/shared/ui/Button";
 import { Card, CardBody, CardHeader } from "@/shared/ui/Card";
@@ -19,7 +20,9 @@ const VARIANTS = [
   "ghost",
 ] as const;
 
+/** A page for reviewing the look while developing: it does not exist in a production build. */
 export default function StyleGuidePage() {
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6">
       <div className="flex items-center justify-between">

@@ -28,6 +28,9 @@ function entriesOf(menu: readonly MenuItem[]): Entry[] {
   return entries;
 }
 
+/** Pages that change something (edit forms, the inventory manager) need the EDIT action, not just the right to look. */
+const CHANGES = /(^|\/)(edit|manage|[a-z-]*-edit|edit-[a-z-]*|manage-[a-z-]*)(\/|$)/;
+
 const covers = (path: string, pathname: string) =>
   pathname === path || pathname.startsWith(`${path.replace(/\/$/, "")}/`);
 
@@ -37,7 +40,8 @@ const covers = (path: string, pathname: string) =>
  *
  * - An admin may open everything.
  * - A page that has a menu entry needs that entry to be visible to the user (the same rule as the sidebar).
- * - An edit or detail page with no entry of its own (`/store/edit-store/5`) needs any visible entry of its module.
+ * - An edit page with no entry of its own (`/store/edit-store/5`) needs the EDIT action of its module; a detail page
+ *   (`/user-management/vendor-details/5`) needs any visible entry of the module.
  * - A page that belongs to no module is closed to everyone but an admin.
  */
 export function isRouteAllowed(
@@ -61,5 +65,9 @@ export function isRouteAllowed(
   const segment = pathname.split("/")[1];
   const section = entries.filter((e) => e.link.split("/")[1] === segment);
   if (section.length === 0) return false;
-  return section.some((e) => visibleLinks.has(e.link));
+  if (!section.some((e) => visibleLinks.has(e.link))) return false;
+  if (!CHANGES.test(pathname)) return true;
+  const label = section[0].group.label;
+  const granted = viewer.permissions?.find((p) => p.name === label && p.is_checked);
+  return granted?.permission?.some((a) => a.name === "EDIT" && a.is_checked) ?? false;
 }

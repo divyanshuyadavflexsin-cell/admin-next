@@ -41,11 +41,31 @@ describe("isRouteAllowed", () => {
     ).toBe(true);
   });
 
-  it("opens an edit page that has no entry of its own when the section has a visible entry", () => {
-    expect(isRouteAllowed("/store/edit-store/5", staff(section("Store", "VIEW")))).toBe(true);
-    expect(isRouteAllowed("/store/edit-store/5", staff(section("Mail Management", "VIEW")))).toBe(
+  it("needs the EDIT action for an edit page that has no entry of its own", () => {
+    const edit = (...a: string[]) => staff(section("Store", ...a));
+    expect(isRouteAllowed("/store/edit-store/5", edit("VIEW"))).toBe(false);
+    expect(isRouteAllowed("/store/edit-store/5", edit("VIEW", "EDIT"))).toBe(true);
+    expect(
+      isRouteAllowed("/store/edit-store/5", staff(section("Mail Management", "VIEW", "EDIT"))),
+    ).toBe(false);
+    expect(
+      isRouteAllowed("/user-management/user-edit/5", staff(section("User Management", "VIEW"))),
+    ).toBe(false);
+    expect(isRouteAllowed("/product/manage-inventory/5", staff(section("Product", "VIEW")))).toBe(
       false,
     );
+    expect(
+      isRouteAllowed("/product/manage-inventory/5", staff(section("Product", "VIEW", "EDIT"))),
+    ).toBe(true);
+  });
+
+  it("opens a detail page when the section has a visible entry", () => {
+    expect(
+      isRouteAllowed(
+        "/user-management/vendor-details/5",
+        staff(section("User Management", "VIEW")),
+      ),
+    ).toBe(true);
   });
 
   it("closes a page that belongs to no section", () => {
