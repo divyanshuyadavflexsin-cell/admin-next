@@ -1,6 +1,6 @@
 import "server-only";
 import type { ModulePermission } from "@/core/auth/types";
-import { isRouteAllowed } from "./menu/access";
+import { firstAllowedPath, isRouteAllowed } from "./menu/access";
 
 /**
  * The server's own check of a page request. It asks the backend who the token belongs to and what the role allows
@@ -45,13 +45,17 @@ async function whoIs(
   return viewer;
 }
 
-/** May the holder of this token open this page? Closed when the backend cannot be asked. */
+/** May the holder of this token open this page? Closed when the backend cannot be asked. `home` is where they belong. */
 export async function pageAccess(
   pathname: string,
   token: string,
   backendUrl: string,
-): Promise<PageAccess> {
+): Promise<{ access: PageAccess; home: string }> {
   const viewer = await whoIs(backendUrl, token);
-  if (viewer === "signed-out" || viewer === "unavailable") return viewer;
-  return isRouteAllowed(pathname, viewer) ? "allowed" : "denied";
+  if (viewer === "signed-out" || viewer === "unavailable")
+    return { access: viewer, home: "/dashboard" };
+  return {
+    access: isRouteAllowed(pathname, viewer) ? "allowed" : "denied",
+    home: firstAllowedPath(viewer),
+  };
 }

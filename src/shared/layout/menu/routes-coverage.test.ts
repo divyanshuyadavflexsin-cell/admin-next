@@ -29,7 +29,8 @@ const everyModule = holding(MENU.flatMap((m) => (m.label && !m.isTitle ? [m.labe
 const nothing = holding([]);
 
 describe("every signed-in page is closed by default", () => {
-  const all = pages();
+  // `/forbidden` is the "no access" page itself: it holds nothing and belongs to no module.
+  const all = pages().filter((p) => p !== "/forbidden");
 
   it("found the pages", () => {
     expect(all.length).toBeGreaterThan(40);

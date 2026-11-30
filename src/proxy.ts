@@ -5,7 +5,7 @@ import { legacyRedirect } from "@/core/routing/legacyRoutes";
 import { pageAccess } from "@/shared/layout/pageAccess.server";
 
 const FORBIDDEN_PATH = "/forbidden";
-const HOME_REDIRECT = "/"; // only redirects to the dashboard, which is checked in its turn
+const HOME_REDIRECT = "/";
 
 /**
  * Route protection (replaces Angular AuthGuard + LogedinAuthGuard).
@@ -38,12 +38,24 @@ export async function proxy(request: NextRequest) {
 
   // Signed in. The cookie only proves there was a login; whether THIS role may open THIS page is asked of the backend
   // on every page request, because the permissions kept in the browser can be edited by whoever uses it.
-  if (pathname !== FORBIDDEN_PATH && pathname !== HOME_REDIRECT) {
-    const access = await pageAccess(pathname, token as string, process.env.BACKEND_API_URL ?? "");
+  if (pathname !== FORBIDDEN_PATH) {
+    const { access, home } = await pageAccess(
+      pathname,
+      token as string,
+      process.env.BACKEND_API_URL ?? "",
+    );
     if (access === "signed-out") {
       const res = NextResponse.redirect(new URL(LOGIN_PATH, request.url));
       res.cookies.delete(cookieName);
       return res;
+    }
+    // "/" and the dashboard are where people land: someone who may not use the dashboard goes to their own first page
+    // instead of meeting a dead end.
+    if (
+      (pathname === HOME_REDIRECT || (access === "denied" && pathname === HOME_PATH)) &&
+      home !== pathname
+    ) {
+      return NextResponse.redirect(new URL(home, request.url));
     }
     if (access !== "allowed") {
       const url = request.nextUrl.clone();
