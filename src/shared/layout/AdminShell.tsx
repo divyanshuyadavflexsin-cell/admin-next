@@ -9,6 +9,7 @@ import { useLayoutStore } from "./layoutStore";
 import { RouteGuard } from "./RouteGuard";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import { useServerPermissions } from "./useServerPermissions";
 import { useSessionReady } from "./useSessionReady";
 
 /**
@@ -20,6 +21,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const user = useSessionStore((s) => s.user);
   const collapsed = useLayoutStore((s) => s.collapsed);
   const router = useRouter();
+  useServerPermissions(ready && Boolean(user));
 
   // A valid cookie but no saved profile (storage cleared) cannot render a menu or check permissions.
   // End the session instead of showing a broken page.

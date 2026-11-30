@@ -71,3 +71,18 @@ export function isRouteAllowed(
   const granted = viewer.permissions?.find((p) => p.name === label && p.is_checked);
   return granted?.permission?.some((a) => a.name === "EDIT" && a.is_checked) ?? false;
 }
+
+/** Where a user lands after signing in: the dashboard, or else the first page of the menu they can open. */
+export function firstAllowedPath(
+  viewer: MenuViewer,
+  options: { menu?: readonly MenuItem[] } = {},
+): string {
+  const dashboard = "/dashboard";
+  if (isRouteAllowed(dashboard, viewer, options)) return dashboard;
+  const visible = getVisibleMenu(options.menu ?? MENU, viewer);
+  for (const item of visible) {
+    const link = item.link ?? item.subItems?.find((sub) => sub.link)?.link;
+    if (link && isRouteAllowed(link, viewer, options)) return link;
+  }
+  return dashboard; // nothing else to show: the 403 page explains it
+}

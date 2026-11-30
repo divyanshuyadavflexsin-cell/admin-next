@@ -1,4 +1,4 @@
-import { isRouteAllowed } from "./access";
+import { firstAllowedPath, isRouteAllowed } from "./access";
 
 const section = (name: string, ...actions: string[]) => ({
   name,
@@ -75,5 +75,23 @@ describe("isRouteAllowed", () => {
   it("needs the Dashboard section for the dashboard", () => {
     expect(isRouteAllowed("/dashboard", staff(section("Store", "VIEW")))).toBe(false);
     expect(isRouteAllowed("/dashboard", staff(section("Dashboard", "VIEW")))).toBe(true);
+  });
+});
+
+describe("firstAllowedPath", () => {
+  it("is the dashboard when the user may open it", () => {
+    expect(firstAllowedPath(staff(section("Dashboard", "VIEW"), section("Store", "VIEW")))).toBe(
+      "/dashboard",
+    );
+  });
+
+  it("is the first page of the menu the user can open when there is no dashboard for them", () => {
+    const path = firstAllowedPath(staff(section("Store", "VIEW")));
+    expect(path.startsWith("/store/")).toBe(true);
+    expect(isRouteAllowed(path, staff(section("Store", "VIEW")))).toBe(true);
+  });
+
+  it("is the dashboard (and its 403 page) when the user has nothing at all", () => {
+    expect(firstAllowedPath(staff())).toBe("/dashboard");
   });
 });

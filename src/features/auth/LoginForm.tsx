@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ApiError } from "@/core/api";
-import { HOME_PATH, login } from "@/core/auth";
+import { getSessionUser, login } from "@/core/auth";
+import { firstAllowedPath } from "@/shared/layout/menu/access";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { loginSchema, type LoginValues } from "./loginSchema";
@@ -25,7 +26,8 @@ export function LoginForm() {
     setError(null);
     try {
       await login(values);
-      router.replace(HOME_PATH);
+      const user = getSessionUser();
+      router.replace(user ? firstAllowedPath(user) : "/dashboard");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
     }
