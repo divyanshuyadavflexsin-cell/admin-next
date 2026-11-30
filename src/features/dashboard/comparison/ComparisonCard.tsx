@@ -1,0 +1,144 @@
+"use client";
+
+import { useMutation } from "@tanstack/react-query";
+import { Eye, EyeOff, Play } from "lucide-react";
+import { useState } from "react";
+import { useSessionStore } from "@/core/auth";
+import { notify } from "@/shared/notify/notifier";
+import { Button } from "@/shared/ui/Button";
+import { Card, CardBody } from "@/shared/ui/Card";
+import { Loader } from "@/shared/ui/Loader";
+import { Tabs } from "@/shared/ui/Tabs";
+import { fetchComparison } from "./api";
+import { ComparisonChart } from "./ComparisonChart";
+import {
+  buildRequest,
+  EMPTY_FILTERS,
+  EMPTY_PERIOD,
+  type ComparisonType,
+  type FilterState,
+  type PeriodInput,
+} from "./periods";
+import { PeriodFilters } from "./PeriodFilters";
+import { PeriodInputs } from "./PeriodInputs";
+
+const TYPES = [
+  { id: "custom", label: "Custom Dates" },
+  { id: "month", label: "Month" },
+  { id: "year", label: "Year" },
+] as const;
+
+/** Sales of one period, or of two side by side, with filters for each (Angular "Sales Matrics by Category"). */
+export function ComparisonCard() {
+  const userType = useSessionStore((s) => s.user?.user_type);
+  const canPickVendors = userType === "admin" || userType === "sub_admin";
+  const [type, setType] = useState<ComparisonType>("custom");
+  const [withSecond, setWithSecond] = useState(false);
+  const [inputs, setInputs] = useState<[PeriodInput, PeriodInput]>([EMPTY_PERIOD, EMPTY_PERIOD]);
+  const [filters, setFilters] = useState<[FilterState, FilterState]>([
+    EMPTY_FILTERS,
+    EMPTY_FILTERS,
+  ]);
+  const [problem, setProblem] = useState<string | null>(null);
+  const comparison = useMutation({
+    mutationFn: fetchComparison,
+    onError: (e: Error) => notify.error(e.message),
+  });
+
+  const setInput = (index: 0 | 1) => (patch: Partial<PeriodInput>) =>
+    setInputs((current) =>
+      index === 0
+        ? [{ ...current[0], ...patch }, current[1]]
+        : [current[0], { ...current[1], ...patch }],
+    );
+  const setFilter = (index: 0 | 1) => (patch: Partial<FilterState>) =>
+    setFilters((current) =>
+      index === 0
+        ? [{ ...current[0], ...patch }, current[1]]
+        : [current[0], { ...current[1], ...patch }],
+    );
+
+  function generate() {
+    const built = buildRequest(type, inputs, filters, withSecond);
+    setProblem(built.ok ? null : built.message);
+    if (built.ok) comparison.mutate(built.body);
+  }
+
+  return (
+    <Card>
+      <CardBody className="space-y-5">
+        {comparison.isPending && <Loader />}
+        <h2 className="text-base font-semibold">Sales Metrics by Category</h2>
+
+        <div className="space-y-1">
+          <span className="text-sm font-medium text-heading">Date Range</span>
+          <Tabs
+            tabs={TYPES}
+            value={type}
+            onChange={(next) => {
+              setType(next);
+              setProblem(null);
+            }}
+            justified
+            label="Kind of comparison"
+          />
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <PeriodInputs title="Period 1" type={type} value={inputs[0]} onChange={setInput(0)} />
+          {withSecond && (
+            <PeriodInputs title="Period 2" type={type} value={inputs[1]} onChange={setInput(1)} />
+          )}
+        </div>
+
+        <div className={withSecond ? "grid gap-4 lg:grid-cols-2" : "grid gap-4"}>
+          <PeriodFilters
+            title="Period 1 Filters"
+            value={filters[0]}
+            onChange={setFilter(0)}
+            canPickVendors={canPickVendors}
+          />
+          {withSecond && (
+            <PeriodFilters
+              title="Period 2 Filters"
+              value={filters[1]}
+              onChange={setFilter(1)}
+              canPickVendors={canPickVendors}
+            />
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant={withSecond ? "primary" : "outline"}
+            size="sm"
+            onClick={() => setWithSecond((on) => !on)}
+          >
+            {withSecond ? (
+              <EyeOff className="size-4" aria-hidden />
+            ) : (
+              <Eye className="size-4" aria-hidden />
+            )}
+            {withSecond ? "Hide Period 2" : "Compare Period 2"}
+          </Button>
+          <Button type="button" onClick={generate} disabled={comparison.isPending}>
+            <Play className="size-4" aria-hidden /> Generate
+          </Button>
+        </div>
+        {problem && (
+          <p role="alert" className="text-sm text-danger">
+            {problem}
+          </p>
+        )}
+        {comparison.isError && (
+          <p role="alert" className="text-sm text-danger">
+            {comparison.error.message}
+          </p>
+        )}
+
+        {comparison.data && <ComparisonChart result={comparison.data} />}
+      </CardBody>
+    </Card>
+  );
+}

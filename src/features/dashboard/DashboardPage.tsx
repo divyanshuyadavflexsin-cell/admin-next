@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSessionStore, usePermission } from "@/core/auth";
 import { PageTitle } from "@/shared/layout/PageTitle";
 import { DASHBOARD_KEY, fetchDashboard } from "./api";
+import { ComparisonCard } from "./comparison/ComparisonCard";
 import { EarningsCard } from "./EarningsCard";
 import { SalesChartCard } from "./SalesChartCard";
 import { StatTiles } from "./StatTiles";
@@ -43,6 +44,11 @@ export function DashboardPage() {
           </div>
         )}
       </div>
+      {allowed && (
+        <div className="mt-4">
+          <ComparisonCard />
+        </div>
+      )}
     </>
   );
 }
