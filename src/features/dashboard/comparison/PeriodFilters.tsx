@@ -47,10 +47,15 @@ export function PeriodFilters({
   const townships = useTownships(value.districtId);
   const demographics = useDemographics();
 
-  const vendorOptions = useMemo(
-    () => asOptions(vendors.data, (v) => v.name || v.email),
-    [vendors.data],
-  );
+  // Two vendors can share a name (the old list showed "Afraz sheikh" three times), so those get their email too.
+  const vendorOptions = useMemo(() => {
+    const list = vendors.data ?? [];
+    const seen = new Map<string, number>();
+    for (const v of list) seen.set(v.name, (seen.get(v.name) ?? 0) + 1);
+    return asOptions(list, (v) =>
+      !v.name ? v.email : (seen.get(v.name) ?? 0) > 1 ? `${v.name} (${v.email})` : v.name,
+    );
+  }, [vendors.data]);
   const customerOptions = useMemo<ComboboxOption[]>(
     () =>
       (customers.data ?? []).map((c) => ({
