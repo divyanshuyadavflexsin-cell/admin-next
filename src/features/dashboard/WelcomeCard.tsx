@@ -27,7 +27,7 @@ export function WelcomeCard() {
         </span>
         <p className="text-lg font-semibold text-heading">
           {title(user.first_name)} {title(user.last_name)}{" "}
-          <span className="text-warning">({roleName(user.user_type)})</span>
+          <span className="text-highlight">({roleName(user.user_type)})</span>
         </p>
         <p className="text-muted">{user.email}</p>
       </div>

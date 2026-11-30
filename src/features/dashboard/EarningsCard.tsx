@@ -19,7 +19,7 @@ export function EarningsCard({ summary }: { summary: DashboardSummary | undefine
           <div key={label} className="mb-3">
             <h3 className="text-lg font-semibold text-heading">{label}</h3>
             <p className="text-muted">Amount Received</p>
-            <p className="text-xl font-semibold text-warning">{value ?? "—"}</p>
+            <p className="text-xl font-semibold text-highlight">{value ?? "—"}</p>
           </div>
         ))}
         <p className="text-muted">{summary?.total_subscriptions ?? "—"} Total Subscriptions</p>

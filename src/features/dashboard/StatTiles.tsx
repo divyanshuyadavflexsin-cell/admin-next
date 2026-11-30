@@ -50,7 +50,7 @@ export function StatTiles({
                 <Icon className="size-8" aria-hidden />
               </span>
               <h3 className="mb-2 text-base font-semibold text-heading">{title}</h3>
-              <p className="text-xl font-semibold">{summary ? value(summary) : "—"}</p>
+              <p className="text-2xl font-semibold text-highlight">{summary ? value(summary) : "—"}</p>
             </CardBody>
           </Card>
         </li>

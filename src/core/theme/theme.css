@@ -20,6 +20,7 @@
   --success: #34c38f;
   --info: #50a5f1;
   --warning: #f1b44c;
+  --highlight: #ff6600; /* the orange of the old dashboard figures */
   --danger: #f46a6a;
   --ring: #556ee6;
 
@@ -74,6 +75,7 @@
   --color-success: var(--success);
   --color-info: var(--info);
   --color-warning: var(--warning);
+  --color-highlight: var(--highlight);
   --color-danger: var(--danger);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
