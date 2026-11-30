@@ -77,7 +77,7 @@ export function ComparisonCard() {
               ? "Showing the sales of all vendors in this country. Narrow them with the filters."
               : "Showing the sales of your store only."}{" "}
             {canPickVendors
-              ? "Each vendor gets its own line: the ones you pick, or else the 5 with the most sales."
+              ? "Each vendor gets its own line: the ones you pick, or else the first 5 active vendors."
               : ""}{" "}
             Pick the dates, add filters, and press Generate.
           </p>
