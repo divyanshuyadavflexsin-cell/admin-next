@@ -27,11 +27,14 @@ export function SearchBox({
     setDraft(value);
   }
 
+  // A pasted tab, leading or doubled spaces would hide every row, so the words are sent with single spaces.
+  const clean = draft.split(/\s+/).filter(Boolean).join(" ");
+
   useEffect(() => {
-    if (draft === value) return;
-    const timer = setTimeout(() => onCommit(draft), debounceMs);
+    if (clean === value) return;
+    const timer = setTimeout(() => onCommit(clean), debounceMs);
     return () => clearTimeout(timer);
-  }, [draft, value, onCommit, debounceMs]);
+  }, [clean, value, onCommit, debounceMs]);
 
   return (
     <form
@@ -39,7 +42,7 @@ export function SearchBox({
       className="relative w-full sm:w-64"
       onSubmit={(e) => {
         e.preventDefault();
-        if (draft !== value) onCommit(draft);
+        if (clean !== value) onCommit(clean);
       }}
     >
       <Search

@@ -117,6 +117,21 @@ describe("SearchBox", () => {
     fireEvent.submit(screen.getByRole("search"));
     expect(onCommit).toHaveBeenCalledWith("xyz");
   });
+  it("sends the words with single spaces: a pasted tab or extra spaces are dropped", () => {
+    const onCommit = vi.fn();
+    render(<SearchBox value="" onCommit={onCommit} />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "\tStore   Manager " } });
+    act(() => vi.advanceTimersByTime(401));
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith("Store Manager");
+  });
+  it("does not commit again when the cleaned words are the ones already searched", () => {
+    const onCommit = vi.fn();
+    render(<SearchBox value="DY Y" onCommit={onCommit} />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: " DY  Y " } });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onCommit).not.toHaveBeenCalled();
+  });
   it("follows the URL when the keyword is reset from outside", () => {
     const { rerender } = render(<SearchBox value="abc" onCommit={vi.fn()} />);
     expect(screen.getByRole("searchbox")).toHaveValue("abc");

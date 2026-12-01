@@ -84,7 +84,7 @@ export function ServerListTable<T>({
         sort={{ orderBy: params.orderBy, orderTo: params.orderTo }}
         onSort={toggleSort}
         loading={isFetching}
-        emptyText={emptyText}
+        emptyText={params.keyword ? "No results match your search" : emptyText}
         dense={dense}
       />
       <Pagination
