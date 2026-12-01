@@ -210,7 +210,7 @@ export const MENU: MenuItem[] = [
       {
         label: "Add Recurring Promo",
         link: "/recurring-purchases/add-recurring-purchase",
-        permission: "VIEW",
+        permission: "ADD",
       },
       {
         label: "Recurring Purchase Promo",

@@ -32,8 +32,11 @@ export const savePromoCode = ({ id, payload }: { id?: number; payload: Payload }
 export const deletePromoCode = (id: number) => http.delete<Envelope>(`promo-codes/${id}`);
 
 export async function fetchRecurrences(signal?: AbortSignal): Promise<Recurrence[]> {
-  const res = await http.get<Envelope & { data?: Recurrence[] }>("recurrences", { signal });
-  return res.data ?? [];
+  const res = await http.get<Envelope & { records?: Recurrence[] }>("recurrences", {
+    params: { is_limit: 0 },
+    signal,
+  });
+  return res.records ?? [];
 }
 
 export const PRODUCT_PAGE = 30;

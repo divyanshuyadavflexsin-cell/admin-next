@@ -41,4 +41,5 @@ export interface Recurrence {
   title: string;
   /** The longest window that fits in one step. */
   days: number;
+  created_at?: string | null;
 }
