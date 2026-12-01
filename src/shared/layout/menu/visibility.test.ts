@@ -46,7 +46,7 @@ describe("restricted users", () => {
 
   it("requires the module to be checked, and ignores `production` (vendors see Account Info)", () => {
     const viewer = {
-      user_type: "supplier",
+      user_type: "vendor",
       permissions: [
         { name: "Account Info", is_checked: true },
         { name: "Store", is_checked: false },
@@ -68,7 +68,7 @@ describe("restricted users", () => {
     expect(labels(getVisibleMenu(MENU, viewer))).not.toContain("Product");
   });
 
-  it("applies visibleFor and hides Vendors List from suppliers", () => {
+  it("applies visibleFor and hides Vendors List from vendors", () => {
     const perms = [
       {
         name: "User Management",
@@ -91,7 +91,7 @@ describe("Payment History (membership billing)", () => {
     subLabels(getVisibleMenu(MENU, { user_type, permissions: perms }), "Subscriptions");
 
   it("is for vendors and their staff who hold the permission, not for admins", () => {
-    expect(sees("supplier")).toEqual(["Payment History"]);
+    expect(sees("vendor")).toEqual(["Payment History"]);
     expect(sees("staff")).toEqual(["Payment History"]);
     expect(sees("sub_admin")).toBeUndefined();
     expect(labels(getVisibleMenu(MENU, { user_type: "admin", permissions: [] }))).not.toContain(

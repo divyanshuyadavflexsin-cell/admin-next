@@ -5,7 +5,7 @@ import { useSessionStore } from "@/core/auth";
 import { Card } from "@/shared/ui/Card";
 
 const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const roleName = (type: string) => (type === "supplier" ? "Vendor" : title(type.replace("_", " ")));
+const roleName = (type: string) => title(type.replace("_", " "));
 
 /** Who is signed in (Angular dashboard "Welcome Back" card). */
 export function WelcomeCard() {

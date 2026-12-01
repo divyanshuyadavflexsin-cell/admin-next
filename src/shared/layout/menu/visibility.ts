@@ -15,7 +15,7 @@ export interface MenuViewer {
  * name as the item label AND that module's `is_checked` is true. `production` is ignored (this is why
  * vendors can see "Account Info" while admins cannot). A sub item additionally needs a checked action
  * in that module equal to the sub item's `permission`, must pass `visibleFor`, and "Vendors List" is
- * hidden from suppliers.
+ * hidden from vendors.
  *
  * One deliberate difference: a group whose sub items are all filtered out is hidden, where Angular
  * shows an empty group header.
@@ -50,6 +50,6 @@ function forRestrictedUser(menu: readonly MenuItem[], viewer: MenuViewer): MenuI
 function canSeeSubItem(sub: MenuItem, entry: ModulePermission, viewer: MenuViewer): boolean {
   const granted = entry.permission?.some((a) => a.name === sub.permission && a.is_checked) ?? false;
   if (!granted) return false;
-  if (sub.label === "Vendors List" && viewer.user_type === "supplier") return false;
+  if (sub.label === "Vendors List" && viewer.user_type === "vendor") return false;
   return !sub.visibleFor || sub.visibleFor.includes(viewer.user_type);
 }

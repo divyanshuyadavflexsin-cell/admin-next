@@ -42,7 +42,7 @@ describe("every signed-in page is closed by default", () => {
   });
 
   it("is closed to a customer, a vendor or a staff member with no role", () => {
-    for (const user_type of ["user", "supplier", "staff", "sub_admin"]) {
+    for (const user_type of ["user", "vendor", "staff", "sub_admin"]) {
       const open = all.filter((p) => isRouteAllowed(p, { user_type, permissions: [] }));
       expect(open, user_type).toEqual([]);
     }

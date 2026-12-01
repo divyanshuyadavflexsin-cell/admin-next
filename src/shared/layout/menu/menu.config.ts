@@ -753,7 +753,7 @@ export const MENU: MenuItem[] = [
         label: "Payment History",
         link: "/payment-history",
         permission: "VIEW",
-        visibleFor: ["supplier", "staff"],
+        visibleFor: ["vendor", "staff"],
       },
     ],
   },
