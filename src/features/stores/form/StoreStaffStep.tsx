@@ -2,11 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Eye, Pencil, Plus, Search } from "lucide-react";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { Can } from "@/core/auth";
 import { StaffDetailDialog } from "@/features/staff/StaffDetailDialog";
+import { StaffFormDialog } from "@/features/staff/StaffFormDialog";
 import type { StaffMember } from "@/features/staff/types";
 import { Avatar } from "@/shared/ui/Avatar";
 import { Button } from "@/shared/ui/Button";
@@ -20,13 +20,16 @@ const MODULE = "Staff Member";
 
 /**
  * Step 2: which staff members work at this store, picked from a table (picture, position, name, email, phone) with a
- * checkbox on each row, a search box, and buttons to add or look at a staff member. Adding opens the Staff Member
- * form in a new tab, so what is typed in the store form is not lost; the list refreshes when you come back.
+ * checkbox on each row, a search box, and buttons to add, change or look at a staff member. Adding and changing open the
+ * staff form in a window on this page (as the old admin did), so nothing typed in the store form is lost; a member added
+ * there is ticked at once.
  */
 export function StoreStaffStep() {
-  const { control } = useFormContext<StoreFormValues>();
+  const { control, getValues, setValue } = useFormContext<StoreFormValues>();
   const [keyword, setKeyword] = useState("");
   const [viewing, setViewing] = useState<StaffMember | null>(null);
+  /** The staff window: closed (`undefined`), adding (`null`) or changing a member (their id). */
+  const [formFor, setFormFor] = useState<number | null | undefined>(undefined);
   const staff = useQuery({
     queryKey: [STORE_FORM_KEY, "staff"],
     queryFn: ({ signal }) => fetchStaffChoices(signal),
@@ -53,10 +56,8 @@ export function StoreStaffStep() {
           />
         </div>
         <Can module={MODULE} action="ADD">
-          <Button asChild variant="success">
-            <Link href="/staff-member/add-staff-member" target="_blank" rel="noopener">
-              <Plus className="size-4" aria-hidden /> Add Staff-Member
-            </Link>
+          <Button variant="success" onClick={() => setFormFor(null)}>
+            <Plus className="size-4" aria-hidden /> Add Staff-Member
           </Button>
         </Can>
       </div>
@@ -151,19 +152,13 @@ export function StoreStaffStep() {
                             <div className="flex gap-2">
                               <Can module={MODULE} action="EDIT">
                                 <Button
-                                  asChild
                                   size="sm"
                                   variant="primary"
+                                  onClick={() => setFormFor(m.id)}
                                   aria-label={`Edit ${staffName(m)}`}
-                                  title="Edit (opens in a new tab)"
+                                  title="Edit"
                                 >
-                                  <Link
-                                    href={`/staff-member/edit-staff-member/${m.id}`}
-                                    target="_blank"
-                                    rel="noopener"
-                                  >
-                                    <Pencil className="size-4" aria-hidden />
-                                  </Link>
+                                  <Pencil className="size-4" aria-hidden />
                                 </Button>
                               </Can>
                               <Button
@@ -191,6 +186,18 @@ export function StoreStaffStep() {
         />
       )}
       <StaffDetailDialog member={viewing} onClose={() => setViewing(null)} />
+      <StaffFormDialog
+        staffId={formFor}
+        onClose={() => setFormFor(undefined)}
+        onSaved={(userId, created) => {
+          setFormFor(undefined);
+          void staff.refetch();
+          // a member added here is meant for this store, so they are ticked
+          if (created && userId && !getValues("staff_ids").includes(userId)) {
+            setValue("staff_ids", [...getValues("staff_ids"), userId], { shouldDirty: true });
+          }
+        }}
+      />
     </div>
   );
 }
