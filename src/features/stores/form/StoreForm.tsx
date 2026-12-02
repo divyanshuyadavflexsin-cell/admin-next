@@ -157,14 +157,26 @@ function StoreFormBody({ storeId }: { storeId?: number }) {
                   <StoreBankStep countryId={countryId} />
                 </div>
                 <div className="mt-6 flex flex-wrap justify-end gap-3">
-                  {isDraft && (
-                    <Button type="button" variant="outline" onClick={saveForLater} disabled={busy}>
-                      Save for later
-                    </Button>
-                  )}
                   {step > 0 && (
                     <Button type="button" variant="outline" onClick={() => setStep(step - 1)}>
                       Previous
+                    </Button>
+                  )}
+                  {/* Details and staff are optional steps: Skip moves on without checking them (the last step's
+                      Submit checks everything and brings you back to what is missing). */}
+                  {step < STEPS.length - 1 && (
+                    <Button type="button" variant="outline" onClick={() => setStep(step + 1)}>
+                      Skip
+                    </Button>
+                  )}
+                  {isDraft ? (
+                    <Button type="button" variant="outline" onClick={saveForLater} disabled={busy}>
+                      Save for later
+                    </Button>
+                  ) : (
+                    // a store that is already live cannot go back to being a draft, so it is saved as it is
+                    <Button type="button" variant="outline" onClick={submit} disabled={busy}>
+                      Save Changes
                     </Button>
                   )}
                   {step < STEPS.length - 1 ? (
