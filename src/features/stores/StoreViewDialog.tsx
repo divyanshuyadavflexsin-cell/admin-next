@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Avatar } from "@/shared/ui/Avatar";
 import { Button } from "@/shared/ui/Button";
 import { Loader } from "@/shared/ui/Loader";
 import { ImageGallery } from "@/shared/ui/ImageGallery";
@@ -139,12 +140,7 @@ function DetailBody({ store }: { store: StoreDetail }) {
           <ul className="space-y-2">
             {store.staff.map((m) => (
               <li key={m.id} className="flex items-center gap-3">
-                {m.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- stored address, no fixed size
-                  <img src={m.image_url} alt="" className="size-10 rounded-full object-cover" />
-                ) : (
-                  <span className="size-10 rounded-full bg-surface-muted" aria-hidden />
-                )}
+                <Avatar src={m.image_url} className="size-10" />
                 <span>
                   {`${m.first_name ?? ""} ${m.last_name ?? ""}`.trim()}
                   {m.employee_position_name && (
@@ -170,7 +166,12 @@ function DetailBody({ store }: { store: StoreDetail }) {
       {store.images.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-base font-semibold">Store Images</h3>
-          <ImageGallery images={store.images.map((i) => ({ url: i.url ?? "" }))} />
+          <ImageGallery
+            images={store.images.map((i) => ({ url: i.url ?? "" }))}
+            className="grid grid-cols-2 gap-6 pt-2 sm:grid-cols-4"
+            thumbClassName="h-36 w-full max-w-44 shadow-sm"
+            fit="contain"
+          />
         </section>
       )}
     </div>

@@ -17,10 +17,16 @@ export interface GalleryImage {
 export function ImageGallery({
   images,
   thumbClassName = "size-24",
+  className = "flex flex-wrap gap-2",
+  fit = "cover",
 }: {
   images: GalleryImage[];
   /** The size of a small picture, as classes. */
   thumbClassName?: string;
+  /** How the small pictures are laid out, as classes (a grid with wide gaps in the store window). */
+  className?: string;
+  /** `cover` fills the square and crops; `contain` shows the whole picture (papers and screenshots stay readable). */
+  fit?: "cover" | "contain";
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const shown = images.filter((i) => i.url);
@@ -31,7 +37,7 @@ export function ImageGallery({
 
   return (
     <>
-      <ul className="flex flex-wrap gap-2">
+      <ul className={className}>
         {shown.map((image, index) => (
           <li key={`${image.url}-${index}`}>
             <button
@@ -45,7 +51,11 @@ export function ImageGallery({
               <img
                 src={image.url}
                 alt={image.alt ?? ""}
-                className={cn("rounded border border-border object-cover", thumbClassName)}
+                className={cn(
+                  "rounded border border-border",
+                  fit === "contain" ? "bg-surface object-contain p-1" : "object-cover",
+                  thumbClassName,
+                )}
               />
             </button>
           </li>
