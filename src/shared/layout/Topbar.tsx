@@ -11,7 +11,8 @@ import { useLayoutStore } from "./layoutStore";
 import { UserMenu } from "./UserMenu";
 import { cn } from "@/shared/utils/cn";
 
-export function Topbar() {
+/** `actions` are extra buttons for the right side (the app puts the chat button there). */
+export function Topbar({ actions }: { actions?: React.ReactNode }) {
   const { collapsed, toggleCollapsed, setMobileOpen, mobileOpen } = useLayoutStore();
 
   return (
@@ -68,6 +69,7 @@ export function Topbar() {
       </div>
       <div className="ml-auto flex items-center gap-1 pr-4">
         <CountrySwitcher />
+        {actions}
         <FullscreenButton />
         <ThemeToggle />
         <UserMenu />

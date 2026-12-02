@@ -16,7 +16,14 @@ import { useSessionReady } from "./useSessionReady";
  * Frame for every signed-in page: topbar, sidebar, content. Port of Angular `vertical.component`.
  * (The Angular footer was commented out, so there is none.)
  */
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({
+  children,
+  topbarActions,
+}: {
+  children: React.ReactNode;
+  /** Extra buttons in the top bar, given by the app (shared code cannot import features). */
+  topbarActions?: React.ReactNode;
+}) {
   const ready = useSessionReady();
   const user = useSessionStore((s) => s.user);
   const collapsed = useLayoutStore((s) => s.collapsed);
@@ -31,7 +38,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <Topbar />
+      <Topbar actions={topbarActions} />
       {/* The sidebar reads the current path, which is request data: it must sit inside Suspense. */}
       <Suspense fallback={null}>
         <Sidebar />
