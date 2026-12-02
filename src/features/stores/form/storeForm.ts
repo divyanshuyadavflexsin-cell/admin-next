@@ -179,8 +179,12 @@ const REQUIRED: Record<number, [keyof StoreFormValues, string][]> = {
     ["bank_neighborhood", "Bank neighborhood"],
   ],
 };
-/** The shortest phone number each country's form accepted. */
-const MIN_PHONE_DIGITS: Record<number, number> = { [INDIA]: 10, [PANAMA]: 7 };
+/** How many digits a phone number may have in each country: India has exactly 10, Panama 7 or 8. */
+const PHONE_DIGITS: Record<number, { min: number; max: number }> = {
+  [INDIA]: { min: 10, max: 10 },
+  [PANAMA]: { min: 7, max: 8 },
+};
+export const phoneLimits = (countryId: number) => PHONE_DIGITS[countryId] ?? PHONE_DIGITS[INDIA];
 const WEBSITE = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/\S*)?$/i;
 
 const text = z.string().trim();
@@ -243,13 +247,21 @@ export function storeSchema(countryId: number, draft = false) {
       }
     }
     const digits = v.mobile.replace(/\D/g, "").length;
-    const shortest = MIN_PHONE_DIGITS[countryId] ?? MIN_PHONE_DIGITS[INDIA];
-    if (!draft && digits > 0 && digits < shortest)
-      ctx.addIssue({
-        code: "custom",
-        path: ["mobile"],
-        message: `Phone number must have at least ${shortest} digits`,
-      });
+    const { min, max } = phoneLimits(countryId);
+    const phone = (message: string) => ctx.addIssue({ code: "custom", path: ["mobile"], message });
+    if (digits > max) {
+      phone(
+        min === max
+          ? `Phone number must have ${max} digits`
+          : `Phone number must have at most ${max} digits`,
+      );
+    } else if (!draft && digits > 0 && digits < min) {
+      phone(
+        min === max
+          ? `Phone number must have ${min} digits`
+          : `Phone number must have at least ${min} digits`,
+      );
+    }
     v.open_hours.forEach((h, i) => {
       if (h.status === "open" && h.from && h.to && h.to <= h.from)
         ctx.addIssue({

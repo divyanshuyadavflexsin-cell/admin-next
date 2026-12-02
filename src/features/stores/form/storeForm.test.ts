@@ -8,6 +8,7 @@ import {
   INDIA,
   missingDocuments,
   PANAMA,
+  phoneLimits,
   storeSchema,
   valuesFromDetail,
 } from "./storeForm";
@@ -110,7 +111,7 @@ describe("store rules", () => {
 
   it("asks for a longer phone number in India than in Panama, and a real website address", () => {
     expect(problems(INDIA, { ...india(), mobile: "98765" })).toEqual([
-      "mobile: Phone number must have at least 10 digits",
+      "mobile: Phone number must have 10 digits",
     ]);
     expect(problems(PANAMA, { ...panama(), mobile: "5551234" })).toEqual([]); // 7 digits are enough in Panama
     expect(problems(PANAMA, { ...panama(), mobile: "55512" })).toEqual([
@@ -120,6 +121,29 @@ describe("store rules", () => {
       "website: Enter a valid website address",
     ]);
     expect(problems(INDIA, { ...india(), website: "https://www.kalyan.in/shop" })).toEqual([]);
+  });
+
+  it("allows at most 10 digits in India and 8 in Panama, even in a draft", () => {
+    expect(problems(INDIA, { ...india(), mobile: "98765432101" })).toEqual([
+      "mobile: Phone number must have 10 digits",
+    ]);
+    expect(problems(PANAMA, { ...panama(), mobile: "55512345" })).toEqual([]);
+    expect(problems(PANAMA, { ...panama(), mobile: "555123456" })).toEqual([
+      "mobile: Phone number must have at most 8 digits",
+    ]);
+    // a draft may be unfinished, but a number that is too long is wrong however far along the form is
+    const draft = (countryId: number, mobile: string) =>
+      draftProblems({ ...emptyStore(countryId, "12345678"), mobile }, countryId).map(
+        (p) => p.message,
+      );
+    expect(draft(INDIA, "98765")).toEqual([]);
+    expect(draft(INDIA, "98765432101")).toEqual(["Phone number must have 10 digits"]);
+  });
+
+  it("knows how long a phone number may be", () => {
+    expect(phoneLimits(INDIA)).toEqual({ min: 10, max: 10 });
+    expect(phoneLimits(PANAMA)).toEqual({ min: 7, max: 8 });
+    expect(phoneLimits(999)).toEqual({ min: 10, max: 10 }); // an unknown country is treated like India
   });
 
   it("checks the email, the map pin and the opening hours", () => {

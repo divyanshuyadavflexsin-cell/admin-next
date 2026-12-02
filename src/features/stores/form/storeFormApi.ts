@@ -1,3 +1,4 @@
+import type { StaffMember } from "@/features/staff/types";
 import { http } from "@/core/auth";
 import { uploadFile } from "@/shared/upload/uploadApi";
 import type { StoreDocumentFile } from "../types";
@@ -12,13 +13,8 @@ interface Envelope {
   store_id?: number;
 }
 
-export interface StaffChoice {
-  id: number;
-  first_name: string | null;
-  last_name: string | null;
-  email: string;
-  employee_position_name: string | null;
-}
+/** A staff member as the store form lists them: the full record, so the table can show the picture and the phone. */
+export type StaffChoice = StaffMember;
 
 export interface Bank {
   id: number;

@@ -14,7 +14,7 @@ import { ImageUploader } from "@/shared/upload/ImageUploader";
 import { uploadImage, type StoredImage } from "@/shared/upload/uploadApi";
 import { OpenHoursEditor } from "./OpenHoursEditor";
 import { districtsOf, townshipsOf, withCurrent, type Province } from "./places";
-import { PANAMA, type StoreFormValues } from "./storeForm";
+import { PANAMA, phoneLimits, type StoreFormValues } from "./storeForm";
 import { IdentityDocumentField, StoreDocumentsField } from "./StoreDocumentsField";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -288,6 +288,7 @@ export function StoreDetailsStep({ countryId, locate }: { countryId: number; loc
             dialCode={field.value}
             onDialCodeChange={field.onChange}
             placeholder="Phone Number"
+            maxLength={phoneLimits(countryId).max}
             {...register("mobile")}
           />
         )}
