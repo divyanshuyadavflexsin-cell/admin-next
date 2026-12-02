@@ -9,6 +9,7 @@ import { matchName } from "@/shared/maps/parsePlace";
 import { useStates } from "@/shared/reference/useReference";
 import { Input } from "@/shared/ui/Input";
 import { NativeSelect } from "@/shared/ui/NativeSelect";
+import { ImageGuidelines } from "@/shared/upload/ImageGuidelines";
 import { ImageUploader } from "@/shared/upload/ImageUploader";
 import { uploadImage, type StoredImage } from "@/shared/upload/uploadApi";
 import { OpenHoursEditor } from "./OpenHoursEditor";
@@ -393,7 +394,9 @@ export function StoreDetailsStep({ countryId, locate }: { countryId: number; loc
         </Section>
       )}
 
-      <Section title="Store Images">
+      <Section title="Share up to 5 Store Images">
+        <p className="text-sm font-medium text-heading">Store Images</p>
+        <ImageGuidelines noun="Store" max={5} />
         <Controller
           control={control}
           name="images"

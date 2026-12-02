@@ -24,6 +24,16 @@ describe("Stepper", () => {
     expect(onStepClick).toHaveBeenCalledWith(2);
     expect(screen.getByText("has errors")).toBeInTheDocument();
   });
+  it("shows finished steps green with a tick, the current one blue and the rest grey", () => {
+    render(<Stepper steps={steps} current={1} />);
+    const circle = (name: string) =>
+      screen.getByText(name).closest("li")!.querySelector("span.rounded-full")!;
+    expect(circle("Store details").className).toContain("border-success");
+    expect(circle("Store details").textContent).toBe(""); // a tick (an icon), not the number
+    expect(circle("Staff").className).toContain("border-primary");
+    expect(circle("Staff").textContent).toBe("2");
+    expect(circle("Bank").className).toContain("border-border");
+  });
   it("has no buttons without a click handler", () => {
     render(<Stepper steps={steps} current={2} />);
     expect(screen.queryAllByRole("button")).toHaveLength(0);

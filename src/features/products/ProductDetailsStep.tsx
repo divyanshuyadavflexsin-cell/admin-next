@@ -8,6 +8,7 @@ import { RichTextEditor } from "@/shared/forms/RichTextEditor";
 import { Input } from "@/shared/ui/Input";
 import { NativeSelect } from "@/shared/ui/NativeSelect";
 import { Textarea } from "@/shared/ui/Textarea";
+import { ImageGuidelines } from "@/shared/upload/ImageGuidelines";
 import { ImageUploader } from "@/shared/upload/ImageUploader";
 import {
   fetchDiscountTypes,
@@ -22,6 +23,9 @@ import {
   type ProductFormValues,
 } from "./productSchema";
 import type { ProductImage } from "./types";
+
+/** How many pictures a product may have (the old product form allowed ten). */
+const PRODUCT_IMAGES = 10;
 
 /** Step 1: the product's details, price, stock, SEO text and pictures. */
 export function ProductDetailsStep() {
@@ -168,6 +172,7 @@ export function ProductDetailsStep() {
         <p className="mb-1 text-sm font-medium text-heading">
           Product Images <span className="text-danger">*</span>
         </p>
+        <ImageGuidelines noun="Product" max={PRODUCT_IMAGES} />
         <Controller
           control={control}
           name="images"
@@ -176,6 +181,7 @@ export function ProductDetailsStep() {
             return (
               <ImageUploader
                 value={field.value.map((i) => i.url)}
+                maxFiles={PRODUCT_IMAGES}
                 upload={async (file) => {
                   const image = await uploadProductImage(file);
                   known.current.set(image.url, image);
