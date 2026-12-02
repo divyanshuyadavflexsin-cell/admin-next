@@ -58,11 +58,11 @@ export function ContactList({ onPick }: { onPick: (contact: Contact) => void }) 
               Try again
             </button>
           </p>
-        ) : contacts.data.length === 0 ? (
+        ) : contacts.data.records.length === 0 ? (
           <p className="p-6 text-center text-muted">No users found</p>
         ) : (
           <ul>
-            {contacts.data.map((c) => (
+            {contacts.data.records.map((c) => (
               <li key={c.id}>
                 <button
                   type="button"
@@ -105,6 +105,12 @@ export function ContactList({ onPick }: { onPick: (contact: Contact) => void }) 
               </li>
             ))}
           </ul>
+        )}
+        {contacts.data && contacts.data.total > contacts.data.records.length && (
+          <p className="p-3 text-center text-xs text-muted">
+            Showing the first {contacts.data.records.length} of {contacts.data.total} people. Search
+            to find others.
+          </p>
         )}
       </div>
     </div>

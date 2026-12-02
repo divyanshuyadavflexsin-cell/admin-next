@@ -30,8 +30,10 @@ export interface ConversationInfo {
   id: number;
   subject: string | null;
   status: "open" | "done" | "closed";
-  /** False when the user only oversees the conversation (or it is closed). */
+  /** False when the user only oversees the conversation, it is closed, or the other person is gone. */
   can_write: boolean;
+  /** Why not, in words for the screen. */
+  write_problem?: string | null;
 }
 
 export interface MessagePage {

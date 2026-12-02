@@ -8,12 +8,17 @@ interface Envelope {
   message?: string;
 }
 
-export async function fetchContacts(keyword: string, signal?: AbortSignal): Promise<Contact[]> {
-  const res = await http.get<Envelope & { records?: Contact[] }>("chat/contacts", {
+/** The people to write to (at most the first hundred) and how many matched in all. */
+export async function fetchContacts(
+  keyword: string,
+  signal?: AbortSignal,
+): Promise<{ records: Contact[]; total: number }> {
+  const res = await http.get<Envelope & { records?: Contact[]; total?: number }>("chat/contacts", {
     params: keyword ? { keyword } : undefined,
     signal,
   });
-  return res.records ?? [];
+  const records = res.records ?? [];
+  return { records, total: res.total ?? records.length };
 }
 
 export async function fetchUnread(signal?: AbortSignal): Promise<number> {

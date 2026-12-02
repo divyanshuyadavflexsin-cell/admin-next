@@ -212,14 +212,17 @@ export function ConversationView({ contact }: { contact: Contact }) {
             </div>
           </div>
         ))}
+        {info?.status === "done" && (
+          <p className="text-center text-xs text-muted">
+            Marked as done. A new message reopens it.
+          </p>
+        )}
         <div ref={bottom} />
       </div>
 
       {info && !info.can_write ? (
         <p className="border-t border-border bg-surface p-4 text-center text-sm text-muted">
-          {info.status === "closed"
-            ? "This conversation is closed."
-            : "You can only read this conversation."}
+          {info.write_problem ?? "You can only read this conversation."}
         </p>
       ) : (
         <form

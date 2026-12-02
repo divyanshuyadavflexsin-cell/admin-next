@@ -56,10 +56,6 @@ export function canSend(input: {
   return input.subject.trim() !== "" || input.knownSubject !== "";
 }
 
-/** Whether there is something from the other person that the user has not marked as read yet. */
-export const hasUnreadFromOthers = (messages: ChatMessage[]) =>
-  messages.some((m) => !m.is_me && m.read_at === null);
-
 /** The server's `YYYY-MM-DD HH:mm:ss` (UTC) as a date. */
 export function toDate(stamp: string | null): Date | null {
   if (!stamp) return null;

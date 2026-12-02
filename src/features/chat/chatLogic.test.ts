@@ -4,7 +4,6 @@ import {
   badgeCount,
   canSend,
   chatAllowed,
-  hasUnreadFromOthers,
   lastSubject,
   prependOlder,
   timeLabel,
@@ -65,13 +64,6 @@ describe("chat logic", () => {
     expect(canSend({ ...base, knownSubject: "Order" })).toBe(true); // the earlier subject is reused
     expect(canSend({ ...base, message: "  ", subject: "Help" })).toBe(false);
     expect(canSend({ ...base, subject: "Help", busy: true })).toBe(false);
-  });
-
-  it("spots messages from the other person that are not read yet", () => {
-    expect(hasUnreadFromOthers([msg(1), msg(2, { is_me: true })])).toBe(true);
-    expect(
-      hasUnreadFromOthers([msg(1, { read_at: "2026-12-02 10:31:00" }), msg(2, { is_me: true })]),
-    ).toBe(false);
   });
 
   it("reads the server's UTC time and writes today's as a time and other days with a date", () => {
