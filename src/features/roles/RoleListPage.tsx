@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Can } from "@/core/auth";
 import { DELETE_CONFIRM, useConfirm } from "@/shared/confirm/ConfirmProvider";
@@ -36,12 +36,31 @@ export function RoleListPage() {
       header: "Action",
       cell: (r) =>
         r.editable === false ? (
-          <span
-            className="text-sm text-muted"
-            title="Only the person who created this role, or an administrator, can change it"
-          >
-            View only
-          </span>
+          <div className="flex items-center gap-2">
+            <Can module={MODULE} action="EDIT">
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                aria-label={`View ${r.name}`}
+                title="View the permissions of this role"
+              >
+                <Link href={`/role-management/edit-role/${r.id}`}>
+                  <Eye className="size-4" aria-hidden />
+                </Link>
+              </Button>
+            </Can>
+            <span
+              className="text-sm text-muted"
+              title={
+                r.guard_name === "System"
+                  ? "A built-in role: nobody can change it"
+                  : "Only the person who created this role, or an administrator, can change it"
+              }
+            >
+              View only
+            </span>
+          </div>
         ) : (
           <div className="flex gap-2">
             <Can module={MODULE} action="EDIT">

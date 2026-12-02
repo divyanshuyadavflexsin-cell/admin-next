@@ -19,10 +19,17 @@ interface Envelope {
   message?: string;
 }
 
-export const fetchRoles = legacyListFetcher<Role>(ENDPOINT.list, { recordsKey: "Roles" });
+/** The Role List. `system: 1` also brings the built-in roles for an admin (view only); the server ignores it for anyone else. */
+export const fetchRoles = legacyListFetcher<Role>(ENDPOINT.list, {
+  recordsKey: "Roles",
+  extra: { system: 1 },
+});
 
 export async function fetchRole(id: number, signal?: AbortSignal): Promise<Role | null> {
-  const res = await http.get<{ Roles?: Role[] }>(`${ENDPOINT.list}/${id}`, { signal });
+  const res = await http.get<{ Roles?: Role[] }>(`${ENDPOINT.list}/${id}`, {
+    params: { system: 1 }, // a built-in role can be opened to look at (an admin only)
+    signal,
+  });
   return res.Roles?.[0] ?? null;
 }
 
