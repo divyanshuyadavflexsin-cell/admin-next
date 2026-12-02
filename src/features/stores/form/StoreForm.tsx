@@ -91,6 +91,16 @@ function StoreFormBody({ storeId }: { storeId?: number }) {
     setStep(step + 1);
   }
 
+  /** Skip leaves a step unchecked, but only once the store has a name. */
+  async function skip() {
+    if (!getValues("store_name").trim()) {
+      setStep(0);
+      await trigger("store_name");
+      return notify.error("Enter the store name before skipping a step");
+    }
+    setStep(step + 1);
+  }
+
   /** The step that holds the first field with an error, so the person lands on what to fix. */
   function stepOfFirstError(names: string[]) {
     if (names.some((n) => (DETAILS_FIELDS as readonly string[]).includes(n))) return 0;
@@ -162,10 +172,10 @@ function StoreFormBody({ storeId }: { storeId?: number }) {
                       Previous
                     </Button>
                   )}
-                  {/* Details and staff are optional steps: Skip moves on without checking them (the last step's
-                      Submit checks everything and brings you back to what is missing). */}
+                  {/* Details and staff are optional steps: Skip moves on without checking them, once the store has a name
+                      (the last step's Submit checks everything and brings you back to what is missing). */}
                   {step < STEPS.length - 1 && (
-                    <Button type="button" variant="outline" onClick={() => setStep(step + 1)}>
+                    <Button type="button" variant="outline" onClick={skip}>
                       Skip
                     </Button>
                   )}
