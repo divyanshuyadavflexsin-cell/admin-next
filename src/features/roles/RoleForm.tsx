@@ -107,7 +107,7 @@ export function RoleForm({ roleId }: { roleId?: number }) {
                         <Checkbox
                           className="font-medium"
                           label={module.name}
-                          checked={module.is_checked}
+                          checked={Boolean(module.is_checked)} // old roles have modules without the flag: off, as the server reads them
                           onChange={(e) => setEdited(toggleModule(modules, i, e.target.checked))}
                         />
                         <ul className="mt-1 space-y-1 pl-6">
@@ -116,7 +116,7 @@ export function RoleForm({ roleId }: { roleId?: number }) {
                               <Checkbox
                                 label={action.name}
                                 aria-label={`${module.name} ${action.name}`}
-                                checked={action.is_checked}
+                                checked={Boolean(action.is_checked)}
                                 onChange={(e) =>
                                   setEdited(toggleAction(modules, i, j, e.target.checked))
                                 }
