@@ -1,27 +1,37 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/shared/ui/Button";
 import { Loader } from "@/shared/ui/Loader";
+import { ImageGallery } from "@/shared/ui/ImageGallery";
 import { Modal } from "@/shared/ui/Modal";
 import { fetchStore, STORES_KEY } from "./api";
 import type { StoreDetail, StoreDocumentFile } from "./types";
 
-type Row = [string, React.ReactNode];
+/** A label and its value; a `wide` row (a list of files) puts the value under the label. */
+type Row = [string, React.ReactNode, ("wide" | undefined)?];
 
-/** A heading and its label/value lines; lines with no value are left out. */
-function Section({ title, rows }: { title: string; rows: Row[] }) {
+/** An optional heading and its label/value lines, one per line like the old window; lines with no value are left out. */
+function Section({ title, rows }: { title?: string; rows: Row[] }) {
   const shown = rows.filter(([, value]) => value !== null && value !== undefined && value !== "");
   if (shown.length === 0) return null;
   return (
-    <section className="space-y-2">
-      <h3 className="text-base font-semibold">{title}</h3>
-      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-        {shown.map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-xs text-muted">{label}</dt>
-            <dd className="break-words">{value}</dd>
-          </div>
-        ))}
+    <section className="space-y-3">
+      {title && <h3 className="text-base font-semibold">{title}</h3>}
+      <dl className="space-y-3">
+        {shown.map(([label, value, wide]) =>
+          wide ? (
+            <div key={label} className="min-w-0 space-y-1">
+              <dt className="font-medium text-heading">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ) : (
+            <div key={label} className="grid min-w-0 grid-cols-1 gap-x-6 sm:grid-cols-2">
+              <dt className="font-medium text-heading">{label}</dt>
+              <dd className="break-words">{value}</dd>
+            </div>
+          ),
+        )}
       </dl>
     </section>
   );
@@ -30,7 +40,7 @@ function Section({ title, rows }: { title: string; rows: Row[] }) {
 function Files({ files }: { files: StoreDocumentFile[] }) {
   if (files.length === 0) return <span className="text-muted">-</span>;
   return (
-    <span className="flex flex-wrap gap-2">
+    <span className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
       {files.map((f, index) => (
         <a
           key={f.id}
@@ -62,7 +72,6 @@ function DetailBody({ store }: { store: StoreDetail }) {
   return (
     <div className="space-y-6">
       <Section
-        title="Store Details"
         rows={[
           ["Store Name", store.store_name],
           ["RUC", store.ruc],
@@ -96,7 +105,7 @@ function DetailBody({ store }: { store: StoreDetail }) {
             ] as [string, StoreDocumentFile[] | undefined][]
           )
             .filter(([, files]) => (files?.length ?? 0) > 0)
-            .map(([label, files]): Row => [label, <Files key={label} files={files!} />]),
+            .map(([label, files]): Row => [label, <Files key={label} files={files!} />, "wide"]),
         ]}
       />
       {store.open_hours.length > 0 && (
@@ -161,14 +170,7 @@ function DetailBody({ store }: { store: StoreDetail }) {
       {store.images.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-base font-semibold">Store Images</h3>
-          <div className="flex flex-wrap gap-2">
-            {store.images.map((image, index) =>
-              image.url ? (
-                // eslint-disable-next-line @next/next/no-img-element -- stored address, no fixed size
-                <img key={index} src={image.url} alt="" className="size-24 rounded object-cover" />
-              ) : null,
-            )}
-          </div>
+          <ImageGallery images={store.images.map((i) => ({ url: i.url ?? "" }))} />
         </section>
       )}
     </div>
@@ -192,8 +194,14 @@ export function StoreViewDialog({
     <Modal
       open={storeId !== null}
       onOpenChange={(open) => !open && onClose()}
-      title={data?.store_name || "Store"}
-      size="lg"
+      title="Store Details"
+      size="xl"
+      variant="sheet"
+      footer={
+        <Button className="bg-sidebar text-white hover:bg-sidebar/90" onClick={onClose}>
+          Close
+        </Button>
+      }
     >
       {storeId !== null && isPending && <Loader />}
       {isError && <p className="text-danger">The store could not be loaded.</p>}

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/shared/ui/Button";
 import { Modal } from "@/shared/ui/Modal";
 import { RichTextView } from "@/shared/ui/RichTextView";
+import { ImageGallery } from "@/shared/ui/ImageGallery";
 import { Tabs } from "@/shared/ui/Tabs";
 import { toEditorHtml } from "@/shared/utils/htmlText";
 import type { Product } from "./types";
@@ -104,18 +105,7 @@ export function ProductDetailsDialog({
                 {product.gallery.length === 0 ? (
                   <p className="text-muted">No images.</p>
                 ) : (
-                  <ul className="flex flex-wrap gap-2">
-                    {product.gallery.map((g) => (
-                      <li key={g.id}>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- stored or remote address */}
-                        <img
-                          src={g.image_url ?? ""}
-                          alt=""
-                          className="size-24 rounded border border-border object-cover"
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                  <ImageGallery images={product.gallery.map((g) => ({ url: g.image_url ?? "" }))} />
                 )}
               </Block>
             </div>
