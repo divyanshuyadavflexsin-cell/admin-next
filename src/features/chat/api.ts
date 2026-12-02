@@ -1,5 +1,5 @@
 import { http } from "@/core/auth";
-import type { ChatMessage, Contact, MessagePage } from "./types";
+import type { ChatMessage, Contact, InboxItem, MessagePage } from "./types";
 
 export const CHAT_KEY = "chat";
 
@@ -19,6 +19,14 @@ export async function fetchContacts(
   });
   const records = res.records ?? [];
   return { records, total: res.total ?? records.length };
+}
+
+/** The conversations the user may read (for a vendor: also the chats their staff have with the admins). */
+export async function fetchInbox(signal?: AbortSignal): Promise<InboxItem[]> {
+  const res = await http.get<Envelope & { records?: InboxItem[] }>("chat/conversations", {
+    signal,
+  });
+  return res.records ?? [];
 }
 
 export async function fetchUnread(signal?: AbortSignal): Promise<number> {

@@ -11,6 +11,7 @@ import { Input } from "@/shared/ui/Input";
 import { Loader } from "@/shared/ui/Loader";
 import { Textarea } from "@/shared/ui/Textarea";
 import { cn } from "@/shared/utils/cn";
+import { useChatLive } from "./liveStore";
 import { CHAT_KEY, fetchMessages, markSeen, sendMessage, startConversation } from "./api";
 import {
   appendNewer,
@@ -23,6 +24,7 @@ import {
 import type { Contact, MessagePage } from "./types";
 
 const POLL_MS = 5000;
+const SLOW_POLL_MS = 60_000; // with the live socket open, a safety net only
 
 /**
  * One conversation: the messages (new ones are fetched every few seconds, only those after the last one held), a box
@@ -33,6 +35,7 @@ export function ConversationView({ contact }: { contact: Contact }) {
   const isPlatform = useSessionStore((s) =>
     ["admin", "sub_admin"].includes(s.user?.user_type ?? ""),
   );
+  const connected = useChatLive((s) => s.connected);
   const [conversationId, setConversationId] = useState(contact.conversation_id);
   const [subject, setSubject] = useState("");
   const [text, setText] = useState("");
@@ -45,7 +48,7 @@ export function ConversationView({ contact }: { contact: Contact }) {
   const page = useQuery({
     queryKey: key,
     enabled: conversationId !== null,
-    refetchInterval: POLL_MS,
+    refetchInterval: connected ? SLOW_POLL_MS : POLL_MS,
     queryFn: async ({ signal }): Promise<MessagePage> => {
       const held = queryClient.getQueryData<MessagePage>(key);
       const lastId = held?.records.at(-1)?.id;

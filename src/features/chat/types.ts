@@ -41,3 +41,18 @@ export interface MessagePage {
   records: ChatMessage[];
   has_more: boolean;
 }
+
+/** One line of the inbox. For a vendor, the conversations their staff have with the admins are in it too. */
+export interface InboxItem {
+  id: number;
+  subject: string | null;
+  status: "open" | "done" | "closed";
+  vendor_id: number;
+  admin_id: number | null;
+  staff_id: number | null;
+  admin_name: string | null;
+  staff_name: string | null;
+  last_message_body: string | null;
+  last_message_at: string | null;
+  unread_count: number;
+}

@@ -8,6 +8,7 @@ import { Input } from "@/shared/ui/Input";
 import { Loader } from "@/shared/ui/Loader";
 import { CHAT_KEY, fetchContacts } from "./api";
 import { badgeCount, timeLabel } from "./chatLogic";
+import { useChatLive } from "./liveStore";
 import type { Contact } from "./types";
 
 const TYPE_LABEL: Record<string, string> = {
@@ -19,6 +20,7 @@ const TYPE_LABEL: Record<string, string> = {
 
 /** The people the user may write to: a search box, then each person with their unread count and last message time. */
 export function ContactList({ onPick }: { onPick: (contact: Contact) => void }) {
+  const connected = useChatLive((s) => s.connected);
   const [typed, setTyped] = useState("");
   const [keyword, setKeyword] = useState("");
   useEffect(() => {
@@ -29,7 +31,7 @@ export function ContactList({ onPick }: { onPick: (contact: Contact) => void }) 
   const contacts = useQuery({
     queryKey: [CHAT_KEY, "contacts", keyword],
     queryFn: ({ signal }) => fetchContacts(keyword, signal),
-    refetchInterval: 15_000, // new messages from others show up as a badge
+    refetchInterval: connected ? 60_000 : 15_000, // new messages from others show up as a badge
   });
 
   return (

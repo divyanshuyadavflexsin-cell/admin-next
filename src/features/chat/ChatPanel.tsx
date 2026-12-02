@@ -4,15 +4,34 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, X } from "lucide-react";
 import { useState } from "react";
+import { useSessionStore } from "@/core/auth";
+import { cn } from "@/shared/utils/cn";
 import { CHAT_KEY } from "./api";
 import { ContactList } from "./ContactList";
 import { ConversationView } from "./ConversationView";
-import type { Contact } from "./types";
+import { StaffChats } from "./StaffChats";
+import type { Contact, InboxItem } from "./types";
 
 /** The chat window that slides in from the right: the people to write to, then the conversation with the one picked. */
 export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [contact, setContact] = useState<Contact | null>(null);
+  const isVendor = useSessionStore((st) => st.user?.user_type === "vendor");
+  const [tab, setTab] = useState<"people" | "staff">("people");
+
+  /** A chat between a staff member and an admin: opened to read, as the two of them are the ones who write in it. */
+  function readChat(item: InboxItem) {
+    setContact({
+      id: item.id,
+      name: `${item.staff_name ?? "Staff"} ↔ ${item.admin_name ?? "Admin"}`,
+      email: item.subject ?? "",
+      user_type: "staff",
+      vendor_name: null,
+      conversation_id: item.id,
+      unread_count: 0,
+      last_message_at: item.last_message_at,
+    });
+  }
 
   function back() {
     setContact(null);
@@ -60,8 +79,36 @@ export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => voi
               <X className="size-5" aria-hidden />
             </Dialog.Close>
           </header>
+          {!contact && isVendor && (
+            <div role="tablist" className="flex shrink-0 border-b border-border">
+              {(
+                [
+                  ["people", "My chats"],
+                  ["staff", "Staff & admin chats"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  onClick={() => setTab(id)}
+                  className={cn(
+                    "flex-1 border-b-2 px-3 py-2 text-sm font-medium",
+                    tab === id
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           {contact ? (
-            <ConversationView key={contact.id} contact={contact} />
+            <ConversationView key={`${tab}-${contact.id}`} contact={contact} />
+          ) : isVendor && tab === "staff" ? (
+            <StaffChats onPick={readChat} />
           ) : (
             <ContactList onPick={setContact} />
           )}

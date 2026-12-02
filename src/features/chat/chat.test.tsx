@@ -7,6 +7,7 @@ import type { ChatMessage, Contact, MessagePage } from "./types";
 
 const api = vi.hoisted(() => ({
   fetchContacts: vi.fn(),
+  fetchInbox: vi.fn(),
   fetchMessages: vi.fn(),
   startConversation: vi.fn(),
   sendMessage: vi.fn(),
@@ -238,5 +239,49 @@ describe("chat: a conversation", () => {
     api.fetchMessages.mockResolvedValue(page([msg(1)], { status: "done" }));
     wrap(<ConversationView contact={person({ conversation_id: 5 })} />);
     await screen.findByText(/Marked as done/);
+  });
+});
+
+describe("a vendor reading the chats between their staff and the admins", () => {
+  it("lists them with both names and opens one without a box to write in", async () => {
+    session.user_type = "vendor";
+    const { StaffChats } = await import("./StaffChats");
+    const item = {
+      id: 5,
+      subject: "Orders",
+      status: "open" as const,
+      vendor_id: 1,
+      admin_id: 2,
+      staff_id: 3,
+      admin_name: "Harsh Tyagi",
+      staff_name: "Sam Q",
+      last_message_body: "hello",
+      last_message_at: "2026-12-02 10:30:00",
+      unread_count: 0,
+    };
+    api.fetchInbox.mockResolvedValue([item, { ...item, id: 6, admin_id: null, admin_name: null }]);
+    const onPick = vi.fn();
+    wrap(<StaffChats onPick={onPick} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Sam Q.*Harsh Tyagi/ }));
+    expect(onPick).toHaveBeenCalledWith(item);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1); // the vendor's own chat with staff is not in this list
+    api.fetchMessages.mockResolvedValue(
+      page([msg(1)], { can_write: false, write_problem: "You cannot write in this conversation." }),
+    );
+    wrap(<ConversationView contact={person({ conversation_id: 5 })} />);
+    expect(await screen.findByText("You cannot write in this conversation.")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Message" })).toBeNull();
+  });
+});
+
+describe("what a message may contain", () => {
+  it("shows HTML typed into a message as plain text, never as markup", async () => {
+    session.user_type = "vendor";
+    api.fetchMessages.mockResolvedValue(
+      page([msg(1, { body: '<img src=x onerror="alert(1)"><script>alert(2)</script>' })]),
+    );
+    const { container } = wrap(<ConversationView contact={person({ conversation_id: 5 })} />);
+    expect(await screen.findByText(/<script>alert\(2\)<\/script>/)).toBeInTheDocument();
+    expect(container.querySelector("script, img[onerror]")).toBeNull();
   });
 });
