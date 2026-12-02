@@ -131,10 +131,20 @@ describe("ImageUploader", () => {
       />,
     );
     expect(screen.getByText("Main")).toBeInTheDocument();
+    expect(screen.getAllByTestId("image-position").map((n) => n.textContent)).toEqual([
+      "1",
+      "2",
+      "3",
+    ]);
     expect(screen.getByLabelText("Move image 1 left")).toBeDisabled();
     expect(screen.getByLabelText("Move image 3 right")).toBeDisabled();
     fireEvent.click(screen.getByLabelText("Move image 2 left"));
     expect(urls()).toBe("https://cdn/b.png,https://cdn/a.png,https://cdn/c.png");
+    expect(screen.getAllByTestId("image-position").map((n) => n.textContent)).toEqual([
+      "1",
+      "2",
+      "3",
+    ]); // follows the order
     fireEvent.click(screen.getByLabelText("Remove image 1"));
     expect(urls()).toBe("https://cdn/a.png,https://cdn/c.png");
   });

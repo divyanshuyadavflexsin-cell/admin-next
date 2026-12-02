@@ -139,12 +139,20 @@ export function ImageUploader({
                 draggable={false}
                 className="h-36 w-36 object-cover"
               />
+              {/* the picture's place in the order (the first is the main one), as in the old gallery */}
+              <span
+                aria-hidden
+                data-testid="image-position"
+                className="absolute bottom-11 left-1 flex size-6 items-center justify-center rounded-full bg-black/70 text-xs font-semibold text-white"
+              >
+                {i + 1}
+              </span>
               <GripVertical
-                className="absolute left-1 bottom-9 size-5 rounded bg-black/60 p-0.5 text-white"
+                className="absolute bottom-10 right-1 size-5 rounded bg-black/60 p-0.5 text-white"
                 aria-hidden
               />
               {i === 0 && (
-                <span className="absolute left-1 top-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+                <span className="absolute left-1 top-1 rounded-full bg-warning px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                   Main
                 </span>
               )}
@@ -152,7 +160,7 @@ export function ImageUploader({
                 type="button"
                 aria-label={`Remove image ${i + 1}`}
                 onClick={() => onChange(value.filter((_, j) => j !== i))}
-                className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-danger"
+                className="absolute right-1 top-1 rounded-full bg-danger p-1 text-white hover:bg-danger/80"
               >
                 <X className="size-3" />
               </button>
