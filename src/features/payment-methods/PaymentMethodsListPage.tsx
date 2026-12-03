@@ -15,7 +15,7 @@ import { CardBrand, FUNDING } from "./CardBrand";
 export function PaymentMethodsListPage() {
   const confirm = useConfirm();
   const cards = useQuery({ queryKey: [CARDS_KEY], queryFn: ({ signal }) => fetchCards(signal) });
-  const remove = useApiMutation({ run: removeCard, refresh: [[CARDS_KEY]] });
+  const remove = useApiMutation({ run: removeCard, refresh: [[CARDS_KEY]], feedback: "toast" });
 
   async function askRemove(id: string) {
     const yes = await confirm({

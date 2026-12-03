@@ -31,7 +31,7 @@ export function InventoryImages({
       existing: value.length,
       maxFiles: max,
     });
-    errors.forEach((message) => notify.error(message));
+    errors.forEach((message) => notify.toast.error(message));
     setUploading(true);
     const images = [...value];
     for (const file of accepted) {
@@ -39,7 +39,7 @@ export function InventoryImages({
         images.push(await uploadProductImage(file));
         onChange([...images]);
       } catch (error) {
-        notify.error(error);
+        notify.toast.error(error);
       }
     }
     setUploading(false);

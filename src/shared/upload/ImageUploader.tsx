@@ -47,7 +47,7 @@ export function ImageUploader({
       maxFiles,
       maxSizeMb,
     });
-    errors.forEach((message) => notify.error(message));
+    errors.forEach((message) => notify.toast.error(message));
 
     setUploading(true);
     const urls = [...value]; // local copy: `value` would be stale after the first await
@@ -56,7 +56,7 @@ export function ImageUploader({
         urls.push(await upload(file));
         onChange([...urls]);
       } catch (error) {
-        notify.error(error);
+        notify.toast.error(error);
       }
     }
     setUploading(false);
@@ -66,7 +66,7 @@ export function ImageUploader({
     accept: { "image/png": [".png"], "image/jpeg": [".jpg", ".jpeg"] },
     disabled: disabled || full || uploading,
     onDropAccepted: handleFiles,
-    onDropRejected: () => notify.error(IMAGE_MESSAGES.type),
+    onDropRejected: () => notify.toast.error(IMAGE_MESSAGES.type),
   });
 
   const move = (from: number, to: number) => {

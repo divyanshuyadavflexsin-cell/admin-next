@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ContactList } from "./ContactList";
 import { ConversationView } from "./ConversationView";
@@ -19,7 +19,7 @@ vi.mock("@/core/auth", () => ({
   useSessionStore: (select: (s: { user: { user_type: string } }) => unknown) =>
     select({ user: { user_type: session.user_type } }),
 }));
-const notify = vi.hoisted(() => ({ error: vi.fn() }));
+const notify = vi.hoisted(() => ({ toast: { error: vi.fn() } }));
 vi.mock("@/shared/notify/notifier", () => ({ notify }));
 
 const person = (over: Partial<Contact> = {}): Contact => ({
@@ -62,7 +62,7 @@ function wrap(ui: React.ReactElement) {
 
 beforeEach(() => {
   Object.values(api).forEach((f) => f.mockReset());
-  notify.error.mockReset();
+  notify.toast.error.mockReset();
   session.user_type = "vendor";
   api.markSeen.mockResolvedValue({ status: true });
 });
@@ -88,6 +88,25 @@ describe("chat: the people list", () => {
     expect(screen.getByText("Admin")).toBeInTheDocument();
     expect(screen.getByText("Staff")).toBeInTheDocument();
     expect(screen.getByText(/Vendor: Acme/)).toBeInTheDocument();
+  });
+
+  it("lists each person as in the old chat: name over email on the left, the kind as a blue uppercase pill on the right", async () => {
+    api.fetchContacts.mockResolvedValue({
+      total: 1,
+      records: [
+        person({ name: "Vibhor Tyagi", user_type: "vendor", email: "supplier@yopmail.com" }),
+      ],
+    });
+    wrap(<ContactList onPick={vi.fn()} />);
+    const row = (await screen.findByText("Vibhor Tyagi")).closest("button")!;
+    const name = within(row).getByText("Vibhor Tyagi");
+    const email = within(row).getByText("supplier@yopmail.com");
+    expect(name.compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const pill = within(row).getByText("Vendor");
+    expect(pill.className).toContain("bg-primary");
+    expect(pill.className).toContain("uppercase");
+    expect(row.querySelector("img")).toBeNull(); // no avatar, as in the old list
+    expect(screen.getByPlaceholderText("Search...")).toBeInTheDocument();
   });
 
   it("says when only the first people are shown, and passes the person picked", async () => {
@@ -229,7 +248,7 @@ describe("chat: a conversation", () => {
       target: { value: "spam" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
-    await waitFor(() => expect(notify.error).toHaveBeenCalled());
+    await waitFor(() => expect(notify.toast.error).toHaveBeenCalled());
     expect((screen.getByRole("textbox", { name: "Message" }) as HTMLTextAreaElement).value).toBe(
       "spam",
     );

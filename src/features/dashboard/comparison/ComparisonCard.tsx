@@ -44,7 +44,7 @@ export function ComparisonCard() {
   const [problem, setProblem] = useState<string | null>(null);
   const comparison = useMutation({
     mutationFn: fetchComparison,
-    onError: (e: Error) => notify.error(e.message),
+    onError: (e: Error) => notify.toast.error(e.message),
   });
 
   const setInput = (index: 0 | 1) => (patch: Partial<PeriodInput>) =>

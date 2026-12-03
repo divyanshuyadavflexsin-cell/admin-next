@@ -7,7 +7,9 @@ describe("password reset forms", () => {
   it("asks for a valid email", () => {
     expect(emailSchema.safeParse({ email: "a@b.co" }).success).toBe(true);
     expect(messages(emailSchema.safeParse({ email: "" }))).toContain("Email is required");
-    expect(messages(emailSchema.safeParse({ email: "nope" }))).toContain("Enter a valid email");
+    expect(messages(emailSchema.safeParse({ email: "nope" }))).toContain(
+      "Email must be a valid email address",
+    );
   });
 
   it("takes exactly six digits for the code", () => {

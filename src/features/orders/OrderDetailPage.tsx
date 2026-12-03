@@ -99,8 +99,8 @@ export function OrderDetailPage({ customOrderId }: { customOrderId: string }) {
             title="Copy"
             onClick={() =>
               navigator.clipboard.writeText(order.custom_order_id).then(
-                () => notify.success("Order ID copied"),
-                () => notify.error("Unable to copy"),
+                () => notify.toast.success("Order ID copied"),
+                () => notify.toast.error("Unable to copy"),
               )
             }
             className="text-muted hover:text-primary"

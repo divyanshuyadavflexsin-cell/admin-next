@@ -30,12 +30,12 @@ import type { Vendor, VendorStatus } from "./types";
 const MODULE = "User Management";
 const fullName = (v: Vendor) => `${v.first_name ?? ""} ${v.last_name ?? ""}`.trim();
 
-/** How each status looks: pending is yellow, approved green, and a disapproved or inactive vendor red. */
+/** How each status looks: pending is yellow, approved green, and a denied or inactive vendor red. */
 const STATUS: Record<VendorStatus, { tone: Status; label: string }> = {
   0: { tone: "disabled", label: "Inactive" },
   1: { tone: "draft", label: "Pending" },
   2: { tone: "active", label: "Approved" },
-  3: { tone: "disabled", label: "Disapproved" },
+  3: { tone: "disabled", label: "Denied" },
 };
 
 export function VendorsListPage() {
@@ -49,7 +49,7 @@ export function VendorsListPage() {
       sortKey: "store_name",
       cell: (v) => v.store_name || "N/A",
     },
-    { key: "name", header: "Vendor Name", sortKey: "first_name", cell: fullName },
+    { key: "name", header: "User Name", sortKey: "first_name", cell: fullName },
     {
       key: "business",
       header: "Business Name",
@@ -93,7 +93,7 @@ export function VendorsListPage() {
               )}
               {v.status !== 3 && (
                 <DropdownMenuItem onSelect={() => actions.disapprove(v)}>
-                  <X className="size-4 text-danger" aria-hidden /> Disapprove
+                  <X className="size-4 text-danger" aria-hidden /> Deny
                 </DropdownMenuItem>
               )}
               {v.status === 1 && (

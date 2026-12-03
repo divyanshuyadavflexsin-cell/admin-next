@@ -1,13 +1,13 @@
-import { AuthCard } from "@/features/auth/AuthCard";
+import type { Metadata } from "next";
 import { ForgotPasswordForm } from "@/features/auth/ForgotPasswordForm";
+import { LoginFrame } from "@/features/auth/LoginFrame";
+
+export const metadata: Metadata = { title: "Forgot Password" };
 
 export default function ForgotPasswordPage() {
   return (
-    <AuthCard
-      title="Forgot password?"
-      subtitle="Enter your email and we will send you a code to reset it."
-    >
+    <LoginFrame layout="forgot" title="Forgot Password!" subtitle="Forgot-Password with Pantheia.">
       <ForgotPasswordForm />
-    </AuthCard>
+    </LoginFrame>
   );
 }

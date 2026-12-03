@@ -1,9 +1,7 @@
 "use client";
 
-import { CircleCheck, CircleHelp, TriangleAlert } from "lucide-react";
 import { createContext, useCallback, useContext, useState } from "react";
-import { Button } from "@/shared/ui/Button";
-import { Modal } from "@/shared/ui/Modal";
+import { SweetAlertDialog } from "@/shared/notify/SweetAlertDialog";
 
 export interface ConfirmOptions {
   title: string;
@@ -25,10 +23,11 @@ export const DELETE_CONFIRM: ConfirmOptions = {
 type Confirm = (options: ConfirmOptions) => Promise<boolean>;
 const ConfirmContext = createContext<Confirm | null>(null);
 
+/** The icon of the question, as the old admin's SweetAlerts drew it. */
 const TONES = {
-  danger: { Icon: TriangleAlert, color: "text-danger", variant: "danger" },
-  primary: { Icon: CircleHelp, color: "text-primary", variant: "primary" },
-  success: { Icon: CircleCheck, color: "text-success", variant: "success" },
+  danger: { icon: "warning" },
+  primary: { icon: "question" },
+  success: { icon: "question" },
 } as const;
 
 /** Mount once near the root. Replaces `Swal.fire({ showCancelButton... }).then(result => ...)` (36 places). */
@@ -59,27 +58,16 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
-      <Modal
+      <SweetAlertDialog
         open={pending !== null}
-        onOpenChange={(open) => !open && settle(false)}
+        icon={tone.icon}
         title={pending?.options.title ?? ""}
-        size="sm"
-        footer={
-          <>
-            <Button variant="outline" onClick={() => settle(false)}>
-              {pending?.options.cancelText ?? "Cancel"}
-            </Button>
-            <Button variant={tone.variant} onClick={() => settle(true)}>
-              {pending?.options.confirmText ?? "OK"}
-            </Button>
-          </>
-        }
-      >
-        <div className="flex items-start gap-3">
-          <tone.Icon className={`mt-0.5 size-6 shrink-0 ${tone.color}`} aria-hidden />
-          <p>{pending?.options.text}</p>
-        </div>
-      </Modal>
+        text={pending?.options.text}
+        confirmText={pending?.options.confirmText ?? "OK"}
+        cancelText={pending?.options.cancelText ?? "Cancel"}
+        onConfirm={() => settle(true)}
+        onCancel={() => settle(false)}
+      />
     </ConfirmContext.Provider>
   );
 }

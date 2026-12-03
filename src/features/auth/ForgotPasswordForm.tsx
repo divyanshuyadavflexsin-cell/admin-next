@@ -1,107 +1,140 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import { Loader } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Field } from "@/shared/forms/Field";
-import { NumberInput } from "@/shared/forms/NumberInput";
-import { notify } from "@/shared/notify/notifier";
-import { Button } from "@/shared/ui/Button";
-import { Input } from "@/shared/ui/Input";
+import { OTP_LENGTH, OtpBoxes } from "./OtpBoxes";
 import { requestResetCode, verifyResetCode } from "./passwordResetApi";
-import { codeSchema, emailSchema } from "./resetSchemas";
+import { emailSchema } from "./resetSchemas";
 import { useResetFlow } from "./resetFlow";
 
-/** Forgot password: ask for a code by email, then type the code (Angular `passwordreset`). */
+/** How long the old screen showed the server's answer before going on (the code boxes, then the new-password page). */
+const SHOW_ANSWER_MS = 3000;
+const SHORT_ERROR_MS = 3000;
+
+/**
+ * Forgot password, as in the old admin: ask for a code by email ("Get OTP"), then type the six digits ("Verify OTP").
+ * The server's answers show in a message line above the field. What the code step hands on (the user and the one-time
+ * token) goes through memory only, see `resetFlow`.
+ */
 export function ForgotPasswordForm() {
   const router = useRouter();
   const setFlow = useResetFlow((s) => s.set);
-  const [email, setEmail] = useState<string | null>(null); // set once the code was sent
+  const [email, setEmail] = useState<string | null>(null); // set once the code was sent and the boxes are shown
+  const [digits, setDigits] = useState<string[]>(() => Array(OTP_LENGTH).fill(""));
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(setTimeout(fn, ms));
+  };
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach(clearTimeout);
+  }, []);
 
-  const emailForm = useForm({ resolver: zodResolver(emailSchema), defaultValues: { email: "" } });
-  const codeForm = useForm({ resolver: zodResolver(codeSchema), defaultValues: { otp: "" } });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(emailSchema),
+    defaultValues: { email: "" },
+    mode: "onTouched",
+  });
 
   async function sendCode({ email: typed }: { email: string }) {
+    setMessage(null);
     setBusy(true);
     try {
-      notify.success(
-        (await requestResetCode(typed)).message ?? "Your otp has been sent to your email.",
-      );
-      setEmail(typed);
+      const answer = await requestResetCode(typed);
+      setMessage({ ok: true, text: answer.message ?? "Your otp has been sent to your email." });
+      later(() => {
+        setMessage(null);
+        setEmail(typed);
+        setBusy(false);
+      }, SHOW_ANSWER_MS);
     } catch (error) {
-      notify.error(error);
-    } finally {
+      setMessage({
+        ok: false,
+        text: error instanceof Error ? error.message : "Something went wrong.",
+      });
       setBusy(false);
     }
   }
 
-  async function checkCode({ otp }: { otp: string }) {
-    if (!email) return;
+  async function checkCode() {
+    const otp = digits.join("");
+    if (otp.length !== OTP_LENGTH) {
+      setMessage({ ok: false, text: "Please fill the OTP correctly!" });
+      later(() => setMessage(null), SHORT_ERROR_MS);
+      return;
+    }
+    setMessage(null);
     setBusy(true);
     try {
-      const answer = await verifyResetCode(email, otp);
+      const answer = await verifyResetCode(email!, otp);
       setFlow(answer.user_id, answer.reset_token);
-      router.push(`/reset-password/${answer.user_id}`);
+      setMessage({ ok: true, text: answer.message ?? "OTP verified successfully." });
+      later(() => router.push(`/reset-password/${answer.user_id}`), SHOW_ANSWER_MS);
     } catch (error) {
-      notify.error(error);
-      codeForm.reset();
-    } finally {
+      setMessage({
+        ok: false,
+        text: error instanceof Error ? error.message : "Something went wrong.",
+      });
+      setDigits(Array(OTP_LENGTH).fill(""));
       setBusy(false);
     }
   }
+
+  const alert = message && (
+    <div role="alert" className={`alert ${message.ok ? "alert-success" : "alert-danger"}`}>
+      {message.text}
+    </div>
+  );
+  const button = (label: string) => (
+    <div className="actions">
+      <button className="login__button w-md" type="submit" disabled={busy}>
+        {busy && <Loader aria-hidden />}
+        {label}
+      </button>
+    </div>
+  );
 
   return email === null ? (
-    <form noValidate onSubmit={emailForm.handleSubmit(sendCode)} className="space-y-4">
-      <Field label="Email" error={emailForm.formState.errors.email?.message}>
-        <Input
+    <form noValidate onSubmit={handleSubmit(sendCode)}>
+      {alert}
+      <div className="form-group">
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
           type="email"
           autoComplete="username"
-          placeholder="Enter your email"
-          {...emailForm.register("email")}
+          placeholder="Email"
+          className={`form-control${errors.email ? " is-invalid" : ""}`}
+          aria-invalid={!!errors.email}
+          {...register("email")}
         />
-      </Field>
-      <Button type="submit" className="w-full" disabled={busy}>
-        {busy ? "Sending..." : "Send code"}
-      </Button>
-      <p className="text-center text-sm">
-        <Link href="/login" className="text-primary hover:underline">
-          Back to log in
-        </Link>
-      </p>
+        {errors.email && <div className="invalid-tooltip">{errors.email.message}</div>}
+      </div>
+      {button("Get OTP")}
     </form>
   ) : (
-    <form noValidate onSubmit={codeForm.handleSubmit(checkCode)} className="space-y-4">
-      <p className="text-sm text-muted">
-        We sent a 6 digit code to <strong>{email}</strong>. It is valid for 15 minutes.
-      </p>
-      <Field label="Verification code" error={codeForm.formState.errors.otp?.message}>
-        <NumberInput
-          maxLength={6}
-          autoComplete="one-time-code"
-          placeholder="000000"
-          className="text-center text-lg tracking-[0.5em]"
-          {...codeForm.register("otp")}
-        />
-      </Field>
-      <Button type="submit" className="w-full" disabled={busy}>
-        {busy ? "Checking..." : "Verify code"}
-      </Button>
-      <div className="flex justify-between text-sm">
-        <button
-          type="button"
-          className="text-primary hover:underline"
-          disabled={busy}
-          onClick={() => sendCode({ email })}
-        >
-          Send a new code
-        </button>
-        <button type="button" className="text-muted hover:underline" onClick={() => setEmail(null)}>
-          Use another email
-        </button>
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        void checkCode();
+      }}
+    >
+      {alert}
+      <div className="form-group">
+        <label>OTP</label>
+        <OtpBoxes digits={digits} onChange={setDigits} />
       </div>
+      {button("Verify OTP")}
     </form>
   );
 }

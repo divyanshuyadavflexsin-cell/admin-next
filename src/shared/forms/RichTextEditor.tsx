@@ -27,6 +27,7 @@ import { notify } from "@/shared/notify/notifier";
 import { uploadImage } from "@/shared/upload/uploadApi";
 import { cn } from "@/shared/utils/cn";
 import { toEditorHtml } from "@/shared/utils/htmlText";
+import { PlaceholderSelect } from "./PlaceholderSelect";
 
 export interface InsertToken {
   label: string;
@@ -69,7 +70,7 @@ function ToolButton({
   );
 }
 
-function Toolbar({ editor, tokens }: { editor: Editor; tokens?: InsertToken[] }) {
+function Toolbar({ editor }: { editor: Editor }) {
   const fileInput = useRef<HTMLInputElement>(null);
 
   function link() {
@@ -89,7 +90,7 @@ function Toolbar({ editor, tokens }: { editor: Editor; tokens?: InsertToken[] })
       const picture = await uploadImage(file);
       editor.chain().focus().setImage({ src: picture.url, alt: file.name }).run();
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     }
   }
 
@@ -208,23 +209,6 @@ function Toolbar({ editor, tokens }: { editor: Editor; tokens?: InsertToken[] })
         disabled={!editor.can().redo()}
         onClick={() => editor.chain().focus().redo().run()}
       />
-      {tokens && tokens.length > 0 && (
-        <select
-          aria-label="Insert field"
-          value=""
-          onChange={(e) =>
-            e.target.value && editor.chain().focus().insertContent(e.target.value).run()
-          }
-          className="ml-auto h-8 rounded border border-input bg-surface px-2 text-sm"
-        >
-          <option value="">Insert field…</option>
-          {tokens.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-      )}
     </div>
   );
 }
@@ -281,14 +265,23 @@ export function RichTextEditor({
 
   if (!editor) return <div className="min-h-48 rounded-md border border-input" />;
   return (
-    <div
-      className={cn(
-        "overflow-hidden rounded-md border bg-surface focus-within:outline-2 focus-within:outline-ring",
-        invalid ? "border-danger" : "border-input",
+    <div>
+      {/* Angular put the fields in a "Placeholder Field" select above the editor, shown even when the list is empty */}
+      {tokens && (
+        <PlaceholderSelect
+          options={tokens}
+          onPick={(text) => editor.chain().focus().insertContent(text).run()}
+        />
       )}
-    >
-      <Toolbar editor={editor} tokens={tokens} />
-      <EditorContent editor={editor} />
+      <div
+        className={cn(
+          "overflow-hidden rounded-md border bg-surface focus-within:outline-2 focus-within:outline-ring",
+          invalid ? "border-danger" : "border-input",
+        )}
+      >
+        <Toolbar editor={editor} />
+        <EditorContent editor={editor} />
+      </div>
     </div>
   );
 }

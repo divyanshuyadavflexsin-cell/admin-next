@@ -1,7 +1,7 @@
 "use client";
 
 import * as Popover from "@radix-ui/react-popover";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/shared/utils/cn";
 
@@ -35,6 +35,7 @@ export function Combobox({
   searchPlaceholder = "Search...",
   emptyText = "Nothing found",
   disabled,
+  clearable = false,
   className,
   "aria-label": ariaLabel,
 }: {
@@ -45,6 +46,8 @@ export function Combobox({
   searchPlaceholder?: string;
   emptyText?: string;
   disabled?: boolean;
+  /** Show a cross that clears the choice (`onChange` gets an empty value). */
+  clearable?: boolean;
   className?: string;
   "aria-label"?: string;
 }) {
@@ -94,77 +97,92 @@ export function Combobox({
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={openChange}>
-      <Popover.Trigger
-        type="button"
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-label={ariaLabel}
-        disabled={disabled}
-        className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-surface pl-3 pr-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50",
-          className,
-        )}
-      >
-        <span className={cn("truncate", !selected && "text-muted")}>
-          {selected?.label ?? placeholder}
-        </span>
-        <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align="start"
-          sideOffset={4}
-          collisionPadding={8}
-          className="z-50 w-(--radix-popover-trigger-width) min-w-60 rounded-lg border border-border bg-surface text-foreground shadow-pop"
+    <div className="relative">
+      <Popover.Root open={open} onOpenChange={openChange}>
+        <Popover.Trigger
+          type="button"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-label={ariaLabel}
+          disabled={disabled}
+          className={cn(
+            "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-surface pl-3 pr-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50",
+            className,
+          )}
         >
-          <div className="flex items-center gap-2 border-b border-border px-3">
-            <Search className="size-4 shrink-0 text-muted" aria-hidden />
-            <input
-              autoFocus
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActive(0);
-              }}
-              onKeyDown={onKeyDown}
-              placeholder={searchPlaceholder}
-              aria-label={searchPlaceholder}
-              aria-controls={listId}
-              className="h-10 w-full bg-transparent outline-none placeholder:text-muted"
-            />
-          </div>
-          <ul ref={listRef} id={listId} role="listbox" className="max-h-60 overflow-y-auto p-1">
-            {shown.map((option, index) => (
-              <li
-                key={option.value}
-                role="option"
-                aria-selected={option.value === value}
-                onMouseEnter={() => setActive(index)}
-                onClick={() => choose(option)}
-                className={cn(
-                  "flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm",
-                  index === active && "bg-surface-muted",
-                )}
-              >
-                <span className="min-w-0">
-                  <span className="block truncate">{option.label}</span>
-                  {option.hint && (
-                    <span className="block truncate text-xs text-muted">{option.hint}</span>
+          <span className={cn("truncate", !selected && "text-muted")}>
+            {selected?.label ?? placeholder}
+          </span>
+          <span className="flex items-center gap-1">
+            {clearable && selected && <span className="size-5" aria-hidden />}
+            <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
+          </span>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            align="start"
+            sideOffset={4}
+            collisionPadding={8}
+            className="z-50 w-(--radix-popover-trigger-width) min-w-60 rounded-lg border border-border bg-surface text-foreground shadow-pop"
+          >
+            <div className="flex items-center gap-2 border-b border-border px-3">
+              <Search className="size-4 shrink-0 text-muted" aria-hidden />
+              <input
+                autoFocus
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActive(0);
+                }}
+                onKeyDown={onKeyDown}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                aria-controls={listId}
+                className="h-10 w-full bg-transparent outline-none placeholder:text-muted"
+              />
+            </div>
+            <ul ref={listRef} id={listId} role="listbox" className="max-h-60 overflow-y-auto p-1">
+              {shown.map((option, index) => (
+                <li
+                  key={option.value}
+                  role="option"
+                  aria-selected={option.value === value}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => choose(option)}
+                  className={cn(
+                    "flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm",
+                    index === active && "bg-surface-muted",
                   )}
-                </span>
-                {option.value === value && (
-                  <Check className="size-4 shrink-0 text-primary" aria-hidden />
-                )}
-              </li>
-            ))}
-            {shown.length === 0 && (
-              <li className="px-3 py-4 text-center text-sm text-muted">{emptyText}</li>
-            )}
-          </ul>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate">{option.label}</span>
+                    {option.hint && (
+                      <span className="block truncate text-xs text-muted">{option.hint}</span>
+                    )}
+                  </span>
+                  {option.value === value && (
+                    <Check className="size-4 shrink-0 text-primary" aria-hidden />
+                  )}
+                </li>
+              ))}
+              {shown.length === 0 && (
+                <li className="px-3 py-4 text-center text-sm text-muted">{emptyText}</li>
+              )}
+            </ul>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+      {clearable && selected && !disabled && (
+        <button
+          type="button"
+          aria-label="Clear selection"
+          onClick={() => onChange("")}
+          className="absolute right-8 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded text-muted hover:text-foreground"
+        >
+          <X className="size-4" aria-hidden />
+        </button>
+      )}
+    </div>
   );
 }

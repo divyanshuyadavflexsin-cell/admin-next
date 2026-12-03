@@ -93,8 +93,8 @@ function CardForm({ clientSecret }: { clientSecret: string }) {
       payment_method: { card, billing_details: toBillingDetails(values) },
     });
     setSaving(false);
-    if (error) return notify.error(error.message ?? "The card could not be saved.");
-    notify.success("Card has been saved successfully");
+    if (error) return notify.toast.error(error.message ?? "The card could not be saved.");
+    notify.toast.success("Card has been saved successfully");
     await queryClient.invalidateQueries({ queryKey: [CARDS_KEY] });
     router.push("/payment-methods/savecards");
   });

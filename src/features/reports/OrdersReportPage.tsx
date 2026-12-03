@@ -48,7 +48,7 @@ export function OrdersReportPage() {
       const from = range.from_date || "this-month";
       downloadText(`orders-report-${from}${range.to_date ? `-to-${range.to_date}` : ""}.csv`, csv);
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     } finally {
       setExporting(false);
     }

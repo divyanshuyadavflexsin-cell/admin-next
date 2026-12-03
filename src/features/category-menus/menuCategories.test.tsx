@@ -6,7 +6,11 @@ const post = vi.fn();
 vi.mock("@/core/auth", () => ({ http: { post: (...args: unknown[]) => post(...args) } }));
 const toast = vi.fn();
 vi.mock("@/shared/notify/notifier", () => ({
-  notify: { error: (m: string) => toast(m), success: vi.fn() },
+  notify: {
+    error: vi.fn(),
+    success: vi.fn(),
+    toast: { error: (m: string) => toast(m), success: vi.fn() },
+  },
 }));
 vi.mock("@/shared/layout/PageTitle", () => ({ PageTitle: () => null }));
 

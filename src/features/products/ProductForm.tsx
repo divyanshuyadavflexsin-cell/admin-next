@@ -37,6 +37,7 @@ import {
 } from "./productSchema";
 import type { ProductForEdit } from "./types";
 
+const NAVY = "bg-sidebar text-white hover:bg-sidebar/90";
 const STEPS = ["Product Details", "Category", "Attribute"];
 
 /** The form's values for an existing product. */
@@ -96,6 +97,15 @@ export function ProductForm({ productId }: { productId?: number }) {
   useEffect(() => {
     if (existing.data) reset(valuesOf(existing.data));
   }, [existing.data, reset]);
+  // When the page is left (or hidden while the app keeps it), the next visit starts on the first step again, as the
+  // old wizard did, instead of on the step the last visit ended on.
+  useEffect(
+    () => () => {
+      setStep(0);
+      setSelection(null);
+    },
+    [productId],
+  );
 
   const category = useWatch({ control, name: "category" });
   const discounts = useQuery({
@@ -105,7 +115,7 @@ export function ProductForm({ productId }: { productId?: number }) {
   const attributes = useQuery({
     queryKey: [PRODUCT_FORM_KEY, "attributes", category?.id, productId ?? null],
     queryFn: ({ signal }) => fetchCategoryAttributes(category!.id, productId, signal),
-    enabled: step === 2 && Boolean(category),
+    enabled: (step === 2 || editing) && Boolean(category),
   });
 
   const save = useApiMutation({
@@ -143,6 +153,24 @@ export function ProductForm({ productId }: { productId?: number }) {
     });
     if (problem) notify.error(problem);
     if (valid && !problem) setStep(1);
+  }
+
+  /** "Save changes" on an existing product: checks the details (as "Next" does) and the category, then saves. */
+  async function saveChanges() {
+    const valid = await trigger([...DETAILS_FIELDS]);
+    const v = getValues();
+    const problem = discountProblem({
+      discount: v.discount,
+      price: v.price,
+      percent: isPercent(
+        discounts.data?.find((d) => String(d.id) === v.discount_type)?.discount_type,
+      ),
+      hasType: Boolean(v.discount_type),
+    });
+    if (problem) return notify.error(problem);
+    if (!valid) return setStep(0);
+    if (!v.category) return notify.error("Please select category");
+    submit();
   }
 
   function goToAttributes() {
@@ -227,34 +255,49 @@ export function ProductForm({ productId }: { productId?: number }) {
                     onUnlink={editing ? onUnlink : undefined}
                   />
                 )}
-                <div className="mt-6 flex flex-wrap justify-end gap-3">
+                <div className="mt-6 flex flex-wrap justify-end gap-2">
+                  {step > 0 && (
+                    <Button type="button" className={NAVY} onClick={() => setStep(step - 1)}>
+                      Previous
+                    </Button>
+                  )}
                   {isDraft && (
                     <Button
                       type="button"
-                      variant="outline"
+                      className={NAVY}
                       onClick={saveForLater}
                       disabled={draft.isPending || save.isPending}
                     >
                       Save for later
                     </Button>
                   )}
-                  {step > 0 && (
-                    <Button type="button" variant="outline" onClick={() => setStep(step - 1)}>
-                      Previous
+                  {step < 2 && !isDraft && (
+                    <Button
+                      type="button"
+                      className={NAVY}
+                      onClick={saveChanges}
+                      disabled={save.isPending || attributes.isFetching}
+                    >
+                      Save changes
                     </Button>
                   )}
                   {step === 0 && (
-                    <Button type="button" onClick={goToCategory}>
+                    <Button type="button" className={NAVY} onClick={goToCategory}>
                       Next
                     </Button>
                   )}
                   {step === 1 && (
-                    <Button type="button" onClick={goToAttributes}>
+                    <Button type="button" className={NAVY} onClick={goToAttributes}>
                       Next
                     </Button>
                   )}
                   {step === 2 && (
-                    <Button type="button" onClick={submit} disabled={save.isPending}>
+                    <Button
+                      type="button"
+                      className={NAVY}
+                      onClick={submit}
+                      disabled={save.isPending}
+                    >
                       Submit
                     </Button>
                   )}

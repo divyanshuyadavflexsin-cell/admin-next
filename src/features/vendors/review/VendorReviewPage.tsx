@@ -1,12 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Info, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { usePermission } from "@/core/auth";
-import { Button } from "@/shared/ui/Button";
 import { Card, CardBody } from "@/shared/ui/Card";
 import { Loader } from "@/shared/ui/Loader";
 import { Tabs } from "@/shared/ui/Tabs";
@@ -85,7 +84,7 @@ export function VendorReviewPage({ vendorId }: { vendorId: number }) {
           </CardBody>
         </Card>
         <Card>
-          <CardBody className="space-y-4">
+          <CardBody className="space-y-6">
             <h2 className="text-lg">Application Review</h2>
             <CommentsPanel
               key={section.key}
@@ -95,33 +94,36 @@ export function VendorReviewPage({ vendorId }: { vendorId: number }) {
               canEdit={canEdit}
             />
             {canEdit && (
-              <div className="space-y-2 border-t border-border pt-4">
+              <div className="flex items-start justify-between gap-3 pt-2">
                 {app.user.status !== 2 && (
-                  <Button
-                    className="w-full"
-                    variant="success"
+                  <button
+                    type="button"
+                    className="flex min-w-[5.5rem] flex-col items-center gap-1 rounded-md bg-success px-4 py-3 text-xs font-medium text-white hover:bg-success/90"
                     onClick={() => actions.approve(app.user)}
                   >
+                    <CheckCircle2 className="size-4" aria-hidden />
                     Approve
-                  </Button>
+                  </button>
                 )}
                 {app.user.status !== 3 && (
-                  <Button
-                    className="w-full"
-                    variant="danger"
+                  <button
+                    type="button"
+                    className="flex min-w-[5.5rem] items-center justify-center gap-1.5 rounded-md bg-danger px-4 py-2.5 text-xs font-medium text-white hover:bg-danger/90"
                     onClick={() => actions.disapprove(app.user)}
                   >
-                    Disapprove
-                  </Button>
+                    <XCircle className="size-4" aria-hidden />
+                    Deny
+                  </button>
                 )}
-                <Button
-                  className="w-full"
-                  variant="outline"
+                <button
+                  type="button"
+                  className="flex min-w-[5.5rem] flex-col items-center gap-1 rounded-md bg-info px-4 py-3 text-xs font-medium text-white hover:bg-info/90 disabled:pointer-events-none disabled:opacity-50"
                   disabled={waiting.length === 0}
                   onClick={() => setAsking(true)}
                 >
+                  <Info className="size-4" aria-hidden />
                   More Info{waiting.length > 0 ? ` (${waiting.length})` : ""}
-                </Button>
+                </button>
               </div>
             )}
           </CardBody>

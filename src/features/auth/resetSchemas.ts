@@ -2,7 +2,7 @@ import { z } from "zod";
 import { matchPasswords, passwordSchema } from "@/shared/forms/password";
 
 export const emailSchema = z.object({
-  email: z.string().trim().min(1, "Email is required").email("Enter a valid email"),
+  email: z.string().trim().min(1, "Email is required").email("Email must be a valid email address"),
 });
 
 export const codeSchema = z.object({

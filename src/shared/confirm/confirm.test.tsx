@@ -54,6 +54,23 @@ describe("useConfirm", () => {
     expect(await screen.findByRole("button", { name: "Yes, send it!" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
   });
+  it("looks like the old SweetAlert question: an icon, the title, the text, a blue confirm and a red cancel", async () => {
+    setup({
+      title: "Are you sure?",
+      text: "Do you want to approve this vendor?",
+      confirmText: "Yes, Approve!",
+    });
+    fireEvent.click(screen.getByText("ask"));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Are you sure?");
+    expect(dialog.querySelector("[data-icon]")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Yes, Approve!" })).toHaveStyle({
+      backgroundColor: "rgb(48, 133, 214)",
+    });
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveStyle({
+      backgroundColor: "rgb(221, 51, 51)",
+    });
+  });
   it("throws a clear error outside the provider", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Harness />)).toThrow("useConfirm must be used inside <ConfirmProvider>");

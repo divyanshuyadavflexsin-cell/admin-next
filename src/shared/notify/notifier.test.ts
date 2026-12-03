@@ -22,19 +22,45 @@ describe("errorMessage", () => {
 
 describe("createNotifier", () => {
   const make = () => {
-    const fns = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
-    return { fns, notifier: createNotifier(fns as never) };
+    const toasts = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
+    const show = vi.fn();
+    return { toasts, show, notifier: createNotifier(toasts as never, show) };
   };
-  it("routes success and error to the right toast", () => {
-    const { fns, notifier } = make();
+  it("shows success and error as the pop-up the old admin used, with its titles", () => {
+    const { toasts, show, notifier } = make();
     notifier.success("Saved");
     notifier.error(new ApiError("Nope", 500));
-    expect(fns.success).toHaveBeenCalledWith("Saved");
-    expect(fns.error).toHaveBeenCalledWith("Nope", { duration: 6000 });
+    expect(show).toHaveBeenNthCalledWith(1, { icon: "success", title: "Success!", text: "Saved" });
+    expect(show).toHaveBeenNthCalledWith(2, { icon: "error", title: "Error!", text: "Nope" });
+    expect(toasts.success).not.toHaveBeenCalled();
+    expect(toasts.error).not.toHaveBeenCalled();
   });
-  it("never passes an empty message to the toast", () => {
-    const { fns, notifier } = make();
+  it("can name the pop-up, as the old Cancelled message did", () => {
+    const { show, notifier } = make();
+    notifier.info("Comment status update was cancelled.", "Cancelled");
+    expect(show).toHaveBeenCalledWith({
+      icon: "info",
+      title: "Cancelled",
+      text: "Comment status update was cancelled.",
+    });
+  });
+  it("never shows an empty pop-up", () => {
+    const { show, notifier } = make();
     notifier.error(undefined);
-    expect(fns.error).toHaveBeenCalledWith(DEFAULT_ERROR_MESSAGE, { duration: 6000 });
+    expect(show).toHaveBeenCalledWith({
+      icon: "error",
+      title: "Error!",
+      text: DEFAULT_ERROR_MESSAGE,
+    });
+  });
+  it("keeps the corner message for what the old admin showed in its snackbar", () => {
+    const { toasts, show, notifier } = make();
+    notifier.toast.success("Order ID copied");
+    notifier.toast.error(new ApiError("Nope", 500));
+    notifier.toast.error(undefined);
+    expect(toasts.success).toHaveBeenCalledWith("Order ID copied");
+    expect(toasts.error).toHaveBeenCalledWith("Nope", { duration: 6000 });
+    expect(toasts.error).toHaveBeenCalledWith(DEFAULT_ERROR_MESSAGE, { duration: 6000 });
+    expect(show).not.toHaveBeenCalled();
   });
 });

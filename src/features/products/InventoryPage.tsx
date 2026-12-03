@@ -59,9 +59,9 @@ export function InventoryPage({ productId }: { productId: number }) {
   function onSave() {
     setSubmitted(true);
     const started = lines.filter((l) => isStarted(l, productPrice));
-    if (started.length === 0) return notify.error("Please fill at least one combination");
+    if (started.length === 0) return notify.toast.error("Please fill at least one combination");
     if (started.some(isInvalid)) {
-      return notify.error(
+      return notify.toast.error(
         "Please fill SKU, price, quantity and total quantity for every combination you started",
       );
     }

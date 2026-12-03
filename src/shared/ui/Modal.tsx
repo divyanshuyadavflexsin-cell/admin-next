@@ -23,6 +23,8 @@ export interface ModalProps {
    * big close button, a scrolling body, and the buttons in a bar of their own at the bottom.
    */
   variant?: "card" | "sheet";
+  /** For `sheet`: draw the lines under the header and over the buttons (default). The product pop-up has none. */
+  divided?: boolean;
   /** Buttons row, right aligned. */
   footer?: React.ReactNode;
   children?: React.ReactNode;
@@ -36,6 +38,7 @@ export function Modal({
   description,
   size = "md",
   variant = "card",
+  divided = true,
   footer,
   children,
 }: ModalProps) {
@@ -53,7 +56,9 @@ export function Modal({
             SIZES[size],
           )}
         >
-          <div className={cn(sheet && "shrink-0 border-b border-border px-7 py-5")}>
+          <div
+            className={cn(sheet && cn("shrink-0 px-7 py-5", divided && "border-b border-border"))}
+          >
             <Dialog.Title
               className={cn("pr-10 font-semibold text-heading", sheet ? "text-xl" : "pr-8 text-lg")}
             >
@@ -72,7 +77,7 @@ export function Modal({
             <div
               className={cn(
                 "flex justify-end gap-2",
-                sheet ? "shrink-0 border-t border-border px-7 py-4" : "mt-6",
+                sheet ? cn("shrink-0 px-7 py-4", divided && "border-t border-border") : "mt-6",
               )}
             >
               {footer}

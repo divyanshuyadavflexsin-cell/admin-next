@@ -39,7 +39,7 @@ export function BulkUploadPage() {
     accept: ACCEPT,
     multiple: false,
     onDropAccepted: (files) => setFile(files[0] ?? null),
-    onDropRejected: () => notify.error("Only CSV and Excel files (.csv, .xlsx) are allowed"),
+    onDropRejected: () => notify.toast.error("Only CSV and Excel files (.csv, .xlsx) are allowed"),
   });
 
   async function sample(kind: "csv" | "excel") {
@@ -53,7 +53,7 @@ export function BulkUploadPage() {
       link.click();
       link.remove();
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     } finally {
       setDownloading(null);
     }
@@ -62,15 +62,15 @@ export function BulkUploadPage() {
   async function onUpload() {
     setSubmitted(true);
     if (!storeId) return;
-    if (!file) return notify.error("Please select a file to import");
+    if (!file) return notify.toast.error("Please select a file to import");
     // The answer is shown on the page whatever its status: it lists the rejected lines.
     setImporting(true);
     try {
       const response = await importProducts(Number(storeId), file);
       setResult(response);
-      (response.status ? notify.success : notify.error)(response.message);
+      (response.status ? notify.toast.success : notify.toast.error)(response.message);
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     } finally {
       setImporting(false);
     }

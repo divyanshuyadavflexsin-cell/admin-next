@@ -113,7 +113,7 @@ export function ConversationView({ contact }: { contact: Contact }) {
         );
       }
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     } finally {
       setLoadingOlder(false);
     }
@@ -157,7 +157,7 @@ export function ConversationView({ contact }: { contact: Contact }) {
       setDone(false);
       void queryClient.invalidateQueries({ queryKey: [CHAT_KEY, "contacts"] });
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     } finally {
       setBusy(false);
     }

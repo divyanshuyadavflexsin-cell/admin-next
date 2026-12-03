@@ -29,7 +29,7 @@ export function DisapproveDialog({
   return (
     <CommentsDialog
       open={vendor !== null}
-      title="Disapprove vendor"
+      title="Deny vendor"
       question={`Do you want to deny ${vendor ? vendorLabel(vendor) : ""}?`}
       intro="The vendor will be sent these comments:"
       emptyText="No comments were sent to this vendor."

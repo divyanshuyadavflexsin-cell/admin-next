@@ -29,7 +29,12 @@ export function PickupCodeDialog({
     setCode("");
     onClose();
   };
-  const verify = useApiMutation({ run: verifyPickupCode, refresh: [[ORDERS_KEY]], onDone: close });
+  const verify = useApiMutation({
+    run: verifyPickupCode,
+    refresh: [[ORDERS_KEY]],
+    feedback: "toast",
+    onDone: close,
+  });
 
   return (
     <Modal

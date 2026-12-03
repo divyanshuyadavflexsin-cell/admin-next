@@ -91,7 +91,7 @@ function Adjuster({
     try {
       await onConfirm(await cropAvatar(imageRef.current, place, file.name, file.type));
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     } finally {
       setBusy(false);
     }

@@ -7,7 +7,12 @@ import { ImageUploader } from "./ImageUploader";
 import { IMAGE_MESSAGES, validateImageFiles } from "./validateImages";
 
 vi.mock("@/shared/notify/notifier", () => ({
-  notify: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
+  notify: {
+    error: vi.fn(),
+    success: vi.fn(),
+    info: vi.fn(),
+    toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
+  },
 }));
 
 const file = (name: string, type = "image/png", mb = 0.1) =>
@@ -95,7 +100,7 @@ describe("ImageUploader", () => {
       file("ok.png"),
     ]);
     await waitFor(() => expect(urls()).toBe("https://cdn/ok.png"));
-    expect(notify.error).toHaveBeenCalledWith("Please Upload file less than 5mb");
+    expect(notify.toast.error).toHaveBeenCalledWith("Please Upload file less than 5mb");
   });
 
   it("limits the count and shows the full state", async () => {
@@ -103,7 +108,7 @@ describe("ImageUploader", () => {
     render(<Harness upload={upload} initial={["https://cdn/1.png"]} maxFiles={2} />);
     await userEvent.upload(screen.getByLabelText("Upload images"), [file("a.png"), file("b.png")]);
     await waitFor(() => expect(urls()).toBe("https://cdn/1.png,https://cdn/a.png"));
-    expect(notify.error).toHaveBeenCalledWith("Only 2 images are allowed to upload");
+    expect(notify.toast.error).toHaveBeenCalledWith("Only 2 images are allowed to upload");
     expect(screen.getByText("Maximum of 2 images reached")).toBeInTheDocument();
   });
 
@@ -118,7 +123,7 @@ describe("ImageUploader", () => {
       file("good.png"),
     ]);
     await waitFor(() => expect(urls()).toBe("https://cdn/good.png"));
-    expect(notify.error).toHaveBeenCalledWith(
+    expect(notify.toast.error).toHaveBeenCalledWith(
       expect.objectContaining({ message: "Upload failed." }),
     );
   });

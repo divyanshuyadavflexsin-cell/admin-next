@@ -3,11 +3,11 @@ import { money } from "@/features/orders/format";
 import { Card, CardBody } from "@/shared/ui/Card";
 import type { DashboardSummary } from "./types";
 
-/** Money received this month and last month, and the subscriptions (Angular "Current Month Earning" card). */
+/** Money received this month and last month, and the subscriptions (the "Current Month's Earnings" card; the client asked for these two headings). */
 export function EarningsCard({ summary }: { summary: DashboardSummary | undefined }) {
   const rows = [
-    ["Current Month Earning", summary && money(summary.current_month_payment)],
-    ["Last Month Earning", summary && money(summary.last_month_payment)],
+    ["Current Month's Earnings", summary && money(summary.current_month_payment)],
+    ["Last Month's Earnings", summary && money(summary.last_month_payment)],
   ] as const;
   return (
     <Card>

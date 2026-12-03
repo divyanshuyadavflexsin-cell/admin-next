@@ -38,7 +38,11 @@ export function OrdersListPage() {
     queryKey: ["stores", "choices"],
     queryFn: ({ signal }) => fetchStoreChoices(signal),
   });
-  const change = useApiMutation({ run: changeOrderStatus, refresh: [[ORDERS_KEY]] });
+  const change = useApiMutation({
+    run: changeOrderStatus,
+    refresh: [[ORDERS_KEY]],
+    feedback: "toast",
+  });
 
   async function choose(order: OrderRow, status: string) {
     if (order.is_self_pickup && status === "delivered")
@@ -57,8 +61,8 @@ export function OrdersListPage() {
 
   const copy = (id: string) =>
     navigator.clipboard.writeText(id).then(
-      () => notify.success("Order ID copied"),
-      () => notify.error("Unable to copy"),
+      () => notify.toast.success("Order ID copied"),
+      () => notify.toast.error("Unable to copy"),
     );
 
   const columns: Column<OrderRow>[] = [

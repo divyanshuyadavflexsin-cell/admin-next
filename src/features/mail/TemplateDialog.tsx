@@ -67,7 +67,7 @@ export function TemplateDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={template ? "Edit Mail Template" : "Add Mail Template"}
+      title={template ? "Edit Custom Mail Template" : "Create Custom Mail Template"}
       size="lg"
       footer={
         <>
@@ -75,7 +75,7 @@ export function TemplateDialog({
             Cancel
           </Button>
           <Button disabled={save.isPending} onClick={handleSubmit((v) => save.mutate(v))}>
-            {template ? "Update" : "Save"}
+            Save
           </Button>
         </>
       }

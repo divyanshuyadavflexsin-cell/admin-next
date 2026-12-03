@@ -18,7 +18,7 @@ interface Edits {
 /** After an import: each product's pictures, and one picture for each attribute value it uses. */
 export function BulkImagesStep({ products }: { products: ImportedProduct[] }) {
   const [edits, setEdits] = useState<Record<number, Edits>>({});
-  const save = useApiMutation({ run: saveProductImages });
+  const save = useApiMutation({ run: saveProductImages, feedback: "toast" });
 
   const of = (id: number): Edits => edits[id] ?? { images: [], values: {} };
   const change = (id: number, patch: Partial<Edits>) =>

@@ -133,3 +133,43 @@ h6 {
     scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
   }
 }
+
+/* The pop-up of the Angular admin (SweetAlert2): it grows in a little, and so does its icon. The pop-up is centred with
+   the `translate` property, so this animates `scale` and never `transform`, or the two would add up and it would start
+   off to the side. */
+@keyframes swal-pop {
+  0% {
+    scale: 0.7;
+  }
+  45% {
+    scale: 1.05;
+  }
+  80% {
+    scale: 0.95;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes swal-icon-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.swal-popup {
+  animation: swal-pop 0.3s;
+}
+.swal-icon {
+  animation: swal-icon-pop 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swal-popup,
+  .swal-icon {
+    animation: none;
+  }
+}

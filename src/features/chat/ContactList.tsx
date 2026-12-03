@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Avatar } from "@/shared/ui/Avatar";
+import { cn } from "@/shared/utils/cn";
 import { Input } from "@/shared/ui/Input";
 import { Loader } from "@/shared/ui/Loader";
 import { CHAT_KEY, fetchContacts } from "./api";
@@ -36,9 +36,9 @@ export function ContactList({ onPick }: { onPick: (contact: Contact) => void }) 
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="relative border-b border-border p-3">
+      <div className="relative border-b border-border p-4">
         <Search
-          className="pointer-events-none absolute left-6 top-1/2 size-4 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute left-8 top-1/2 size-4 -translate-y-1/2 text-muted"
           aria-hidden
         />
         <Input
@@ -47,7 +47,7 @@ export function ContactList({ onPick }: { onPick: (contact: Contact) => void }) 
           onChange={(e) => setTyped(e.target.value)}
           placeholder="Search..."
           aria-label="Search people"
-          className="pl-9"
+          className="h-11 rounded-xl pl-10"
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -65,44 +65,44 @@ export function ContactList({ onPick }: { onPick: (contact: Contact) => void }) 
         ) : (
           <ul>
             {contacts.data.records.map((c) => (
-              <li key={c.id}>
+              <li key={c.id} className="border-b border-border px-2 py-1">
                 <button
                   type="button"
                   onClick={() => onPick(c)}
-                  className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left hover:bg-surface-muted focus-visible:bg-surface-muted focus-visible:outline-none"
+                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-4 py-3.5 text-left hover:border-border hover:bg-surface-muted focus-visible:border-border focus-visible:bg-surface-muted focus-visible:outline-none"
                 >
-                  <Avatar src={null} className="size-10" />
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span
-                        className={
-                          c.unread_count > 0 ? "truncate font-semibold" : "truncate font-medium"
-                        }
-                      >
-                        {c.name}
-                      </span>
-                      <span className="shrink-0 rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted">
-                        {TYPE_LABEL[c.user_type] ?? c.user_type}
-                      </span>
+                    <span
+                      className={cn(
+                        "block truncate text-base text-heading",
+                        c.unread_count > 0 ? "font-bold" : "font-semibold",
+                      )}
+                    >
+                      {c.name}
                     </span>
-                    <span className="block truncate text-xs text-muted">
+                    <span className="mt-1 block truncate text-sm text-muted">
                       {c.email}
                       {c.vendor_name ? ` · Vendor: ${c.vendor_name}` : ""}
                     </span>
                     {c.last_message_at && (
-                      <span className="block text-xs text-muted">
+                      <span className="mt-0.5 block text-xs text-muted">
                         {timeLabel(c.last_message_at)}
                       </span>
                     )}
                   </span>
-                  {c.unread_count > 0 && (
-                    <span
-                      className="inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white"
-                      aria-label={`${c.unread_count} unread`}
-                    >
-                      {badgeCount(c.unread_count)}
+                  <span className="flex shrink-0 items-center gap-2">
+                    {c.unread_count > 0 && (
+                      <span
+                        className="inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-semibold text-white"
+                        aria-label={`${c.unread_count} unread`}
+                      >
+                        {badgeCount(c.unread_count)}
+                      </span>
+                    )}
+                    <span className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold uppercase text-primary-foreground">
+                      {TYPE_LABEL[c.user_type] ?? c.user_type}
                     </span>
-                  )}
+                  </span>
                 </button>
               </li>
             ))}

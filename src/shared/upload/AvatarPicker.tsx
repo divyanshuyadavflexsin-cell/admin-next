@@ -39,7 +39,7 @@ export function AvatarPicker({
     if (input.current) input.current.value = ""; // so choosing the same file again still counts
     if (!file) return;
     const { accepted, errors } = validateImageFiles([file], { existing: 0, maxFiles: 1 });
-    errors.forEach((message) => notify.error(message));
+    errors.forEach((message) => notify.toast.error(message));
     if (accepted[0]) setPicked(accepted[0]);
   }
 

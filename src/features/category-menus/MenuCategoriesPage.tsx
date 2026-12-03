@@ -35,6 +35,7 @@ export function MenuCategoriesPage({ kind }: { kind: MenuKind }) {
     run: saveMenuCategories,
     refresh: [[MENU_CATEGORIES_KEY, kind]],
     successMessage: "Categories updated successfully",
+    feedback: "toast",
     onDone: () => setEdited(null),
   });
 
@@ -73,7 +74,7 @@ export function MenuCategoriesPage({ kind }: { kind: MenuKind }) {
               disabled={save.isPending || categories.isPending}
               onClick={() =>
                 ticked.size === 0
-                  ? notify.error("Please select atleast 1 category")
+                  ? notify.toast.error("Please select atleast 1 category")
                   : save.mutate({ kind, ids: [...ticked] })
               }
             >

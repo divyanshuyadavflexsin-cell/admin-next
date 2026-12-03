@@ -98,7 +98,7 @@ export function TemplatesPage() {
         <h1 className="text-lg">Custom Mail Templates</h1>
         <Can module={MODULE} action="ADD">
           <Button variant="success" onClick={() => setEditing(null)}>
-            <Plus className="size-4" aria-hidden /> Add Mail Template
+            <Plus className="size-4" aria-hidden /> Custom Mail Templates
           </Button>
         </Can>
       </div>

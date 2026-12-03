@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import { QueryProvider } from "@/core/api";
 import { ThemeProvider } from "@/core/theme/ThemeProvider";
 import { ConfirmProvider } from "@/shared/confirm/ConfirmProvider";
+import { AlertHost } from "@/shared/notify/AlertHost";
 import { Toaster } from "@/shared/notify/Toaster";
 import "./globals.css";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ConfirmProvider>{children}</ConfirmProvider>
           </QueryProvider>
           <Toaster />
+          <AlertHost />
         </ThemeProvider>
       </body>
     </html>

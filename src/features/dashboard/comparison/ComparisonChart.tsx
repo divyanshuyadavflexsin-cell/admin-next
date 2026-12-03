@@ -61,7 +61,7 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
       : data.series;
   const download = (format: ChartFormat) =>
     exportChart(CHART_ID, format, "sales-comparison", comparisonCsvRows(result)).catch((e: Error) =>
-      notify.error(e.message),
+      notify.toast.error(e.message),
     );
 
   return (

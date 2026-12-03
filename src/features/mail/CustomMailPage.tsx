@@ -16,7 +16,6 @@ import { Card, CardBody } from "@/shared/ui/Card";
 import { Combobox } from "@/shared/ui/Combobox";
 import { Input } from "@/shared/ui/Input";
 import { Loader } from "@/shared/ui/Loader";
-import { NativeSelect } from "@/shared/ui/NativeSelect";
 import { fetchAllTemplates, fetchPlaceholders, fetchRecipients, sendCustomMail } from "./api";
 import { customMailSchema, type CustomMailFormValues } from "./mailForm";
 import type { Recipient } from "./types";
@@ -90,6 +89,14 @@ export function CustomMailPage() {
     }
   }
 
+  function cancel() {
+    reset(EMPTY);
+    setChosen([]);
+    setEveryone(false);
+    setPickedTemplate("");
+    setPeopleError("");
+  }
+
   function pickTemplate(id: string) {
     setPickedTemplate(id);
     const t = templates.data?.find((x) => String(x.id) === id);
@@ -109,7 +116,7 @@ export function CustomMailPage() {
       });
       if (yes) send.mutate({ ...values, broadcast: everyone, userIds: chosen });
     },
-    () => notify.error("Please fill all required fields correctly."),
+    () => notify.error("Please fill all required fields correctly.", "Validation Error"),
   );
 
   const tokens = (placeholders.data ?? []).map((p) => ({ label: p.title, value: p.placeholder }));
@@ -126,65 +133,72 @@ export function CustomMailPage() {
       />
       <Card>
         <CardBody>
-          <form noValidate onSubmit={(e) => e.preventDefault()} className="max-w-4xl space-y-5">
-            <Field label="Start from a template">
-              <NativeSelect
-                wrapperClassName="block"
-                value={pickedTemplate}
-                onChange={(e) => pickTemplate(e.target.value)}
-              >
-                <option value="">Select a template</option>
-                {templates.data?.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
-              </NativeSelect>
+          <form noValidate onSubmit={(e) => e.preventDefault()} className="space-y-5">
+            <Field label="To" error={peopleError}>
+              <Combobox
+                aria-label="Add a recipient"
+                placeholder="Search and select users"
+                searchPlaceholder="Search users..."
+                options={options}
+                value=""
+                onChange={addPerson}
+              />
             </Field>
 
-            <Field label="Send to" required error={peopleError}>
-              <div className="space-y-2">
-                <Combobox
-                  aria-label="Add a recipient"
-                  placeholder="Select users"
-                  searchPlaceholder="Search users..."
-                  options={options}
-                  value=""
-                  onChange={addPerson}
-                />
-                <ul className="flex flex-wrap gap-2" aria-label="Recipients">
-                  {everyone && (
-                    <li className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-3 py-1 text-sm text-primary">
-                      All Users ({people.length})
+            <div>
+              <p className="mb-1 font-medium">Selected Users:</p>
+              {!everyone && chosen.length === 0 && <p className="text-muted">No users selected</p>}
+              <ul className="mt-2 flex flex-wrap gap-2" aria-label="Recipients">
+                {everyone && (
+                  <li className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1.5 font-medium text-primary-foreground">
+                    All Users
+                    <button
+                      type="button"
+                      title="Remove User"
+                      aria-label="Remove All Users"
+                      onClick={() => setEveryone(false)}
+                    >
+                      <X className="size-3.5" aria-hidden />
+                    </button>
+                  </li>
+                )}
+                {chosen.map((id) => {
+                  const person = people.find((p) => p.id === id);
+                  const name = person ? nameOf(person) : String(id);
+                  return (
+                    <li
+                      key={id}
+                      className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1.5 font-medium text-primary-foreground"
+                    >
+                      {name}
                       <button
                         type="button"
-                        aria-label="Remove All Users"
-                        onClick={() => setEveryone(false)}
+                        title="Remove User"
+                        aria-label={`Remove ${name}`}
+                        onClick={() => setChosen((ids) => ids.filter((x) => x !== id))}
                       >
                         <X className="size-3.5" aria-hidden />
                       </button>
                     </li>
-                  )}
-                  {chosen.map((id) => {
-                    const person = people.find((p) => p.id === id);
-                    return (
-                      <li
-                        key={id}
-                        className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-3 py-1 text-sm text-primary"
-                      >
-                        {person ? nameOf(person) : id}
-                        <button
-                          type="button"
-                          aria-label={`Remove ${person ? nameOf(person) : id}`}
-                          onClick={() => setChosen((ids) => ids.filter((x) => x !== id))}
-                        >
-                          <X className="size-3.5" aria-hidden />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <Field label="Custom Template">
+              <Combobox
+                aria-label="Custom Template"
+                placeholder="Select Title"
+                searchPlaceholder="Search templates..."
+                emptyText="No templates found"
+                clearable
+                options={(templates.data ?? []).map((t) => ({
+                  value: String(t.id),
+                  label: t.title,
+                }))}
+                value={pickedTemplate}
+                onChange={pickTemplate}
+              />
             </Field>
 
             <Field label="Subject" required error={errors.subject?.message}>
@@ -219,9 +233,18 @@ export function CustomMailPage() {
                 )}
               />
             </Field>
-            <Button onClick={submit} disabled={send.isPending}>
-              Send
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+              <Button onClick={submit} disabled={send.isPending}>
+                {everyone
+                  ? "Broadcast to All"
+                  : chosen.length > 0
+                    ? `Send to ${chosen.length} ${chosen.length === 1 ? "User" : "Users"}`
+                    : "Send"}
+              </Button>
+              <Button variant="outline" onClick={cancel} disabled={send.isPending}>
+                Cancel
+              </Button>
+            </div>
           </form>
         </CardBody>
       </Card>

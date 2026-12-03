@@ -48,14 +48,14 @@ export function DocumentRow({
     let next = files;
     for (const file of chosen) {
       if (file.size > MAX_MB * 1024 * 1024) {
-        notify.error(`${file.name} is larger than ${MAX_MB}MB`);
+        notify.toast.error(`${file.name} is larger than ${MAX_MB}MB`);
         continue;
       }
       try {
         next = [...next, await uploadStoreDocument(file, incrementId, kind)];
         onChange(next);
       } catch (error) {
-        notify.error(error);
+        notify.toast.error(error);
       }
     }
     setBusy(false);
@@ -70,7 +70,7 @@ export function DocumentRow({
       await deleteStoreDocument(file.id);
       onChange(files.filter((f) => f.id !== file.id));
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     }
   }
 

@@ -44,7 +44,7 @@ export function ImageCropDialog({
     try {
       onConfirm(await cropToFile(imageRef.current, done, file.name, file.type));
     } catch (error) {
-      notify.error(error);
+      notify.toast.error(error);
     }
   }
 

@@ -41,7 +41,7 @@ export function SalesChartCard() {
   const download = (format: ChartFormat) =>
     data &&
     exportChart(CHART_ID, format, "sales-data", chartCsvRows(data)).catch((e: Error) =>
-      notify.error(e.message),
+      notify.toast.error(e.message),
     );
 
   return (

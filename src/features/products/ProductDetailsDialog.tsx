@@ -68,13 +68,15 @@ export function ProductDetailsDialog({
       onOpenChange={(open) => !open && close()}
       title="Product Details"
       size="wide"
+      variant="sheet"
+      divided={false}
       footer={
         product && (
           <>
-            <Button variant="secondary" onClick={close}>
+            <Button variant="secondary" size="sm" onClick={close}>
               Close
             </Button>
-            <Button asChild>
+            <Button asChild size="sm">
               <Link href={`/product/edit-product/${product.product_id}`}>Edit</Link>
             </Button>
           </>
