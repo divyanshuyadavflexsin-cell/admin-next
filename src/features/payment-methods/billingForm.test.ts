@@ -49,6 +49,17 @@ describe("billing details", () => {
     ]);
   });
 
+  it("checks the phone length for the calling code", () => {
+    const bad = ["phone: Please enter a valid phone number"];
+    expect(problems({ ...complete(), calling_code: "+91", phone: "854545245212424" })).toEqual(bad);
+    expect(problems({ ...complete(), calling_code: "+91", phone: "5123456789" })).toEqual(bad);
+    expect(problems({ ...complete(), calling_code: "+91", phone: "9876543210" })).toEqual([]);
+    expect(problems({ ...complete(), calling_code: "+507", phone: "123" })).toEqual(bad);
+    expect(problems({ ...complete(), calling_code: "+49", phone: "1234567890123456" })).toEqual(
+      bad,
+    );
+  });
+
   it("is sent to Stripe with the dialing code in the phone and no empty apartment line", () => {
     expect(toBillingDetails(complete())).toEqual({
       name: "Ana Perez",

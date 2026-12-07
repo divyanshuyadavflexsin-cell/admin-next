@@ -34,43 +34,59 @@ export function SecurityTab() {
   });
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit((values) => save.mutate(values))}
-      className="max-w-lg space-y-5"
-    >
-      <Field label="Current Password" required error={errors.current_password?.message}>
-        <Input
-          type="password"
-          autoComplete="current-password"
-          placeholder="Current Password"
-          {...register("current_password")}
-        />
-      </Field>
-      <Field
-        label="New Password"
-        required
-        error={errors.password?.message}
-        hint="At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character."
+    <div className="overflow-hidden rounded-lg border border-border shadow-sm">
+      <div className="flex items-end justify-between bg-primary/15">
+        <div className="space-y-2 p-5 text-primary">
+          <h5 className="text-base font-medium">Change Password!</h5>
+          <p className="text-sm">Change-Password with Pantheia.</p>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/profile-img.png" alt="" className="h-28 w-auto" />
+      </div>
+      <div className="-mt-8 px-5">
+        <span className="flex size-16 items-center justify-center rounded-full border-4 border-surface bg-surface-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/account-logo.svg" alt="" height={34} width={34} />
+        </span>
+      </div>
+      <form
+        noValidate
+        onSubmit={handleSubmit((values) => save.mutate(values))}
+        className="space-y-5 p-5"
       >
-        <Input
-          type="password"
-          autoComplete="new-password"
-          placeholder="New Password"
-          {...register("password")}
-        />
-      </Field>
-      <Field label="Confirm Password" required error={errors.password_confirmation?.message}>
-        <Input
-          type="password"
-          autoComplete="new-password"
-          placeholder="Confirm Password"
-          {...register("password_confirmation")}
-        />
-      </Field>
-      <Button type="submit" disabled={save.isPending}>
-        Change Password
-      </Button>
-    </form>
+        <Field label="Current Password" required error={errors.current_password?.message}>
+          <Input
+            type="password"
+            autoComplete="current-password"
+            placeholder="Current Password"
+            {...register("current_password")}
+          />
+        </Field>
+        <Field
+          label="New Password"
+          required
+          error={errors.password?.message}
+          hint="At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character."
+        >
+          <Input
+            type="password"
+            autoComplete="new-password"
+            placeholder="New Password"
+            {...register("password")}
+          />
+        </Field>
+        <Field label="Confirm Password" required error={errors.password_confirmation?.message}>
+          <Input
+            type="password"
+            autoComplete="new-password"
+            placeholder="Confirm Password"
+            {...register("password_confirmation")}
+          />
+        </Field>
+        <Button type="submit" disabled={save.isPending}>
+          Change Password
+        </Button>
+      </form>
+    </div>
   );
 }

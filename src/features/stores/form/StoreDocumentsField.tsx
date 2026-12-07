@@ -12,7 +12,8 @@ import type { StoreDocumentFile } from "../types";
 import { deleteStoreDocument, uploadStoreDocument } from "./storeFormApi";
 import { DOCUMENT_KINDS, type StoreFormValues } from "./storeForm";
 
-const ACCEPT = ".jpg,.jpeg,.png,.tif,.tiff,.pdf,.doc,.docx";
+/** What the file pickers offer: exactly the formats the labels list (the server accepts the same and nothing else). */
+export const ACCEPT = ".jpg,.jpeg,.png,.tif,.tiff,.pdf";
 const MAX_MB = 10;
 /** The two papers India accepts as the store's identity document. */
 export const IDENTITY_TYPES = ["Aadhar", "Voter card"] as const;
@@ -150,7 +151,7 @@ export function StoreDocumentsField({
 export const shownFileName = (name: string | null | undefined) =>
   name?.replace(/^[0-9a-f]{8}_|^\d+_/, "") || "";
 
-const SINGLE_ACCEPT = ".pdf,.png,.tiff,.tif,.jpeg,.jpg";
+export const SINGLE_ACCEPT = ".pdf,.png,.tiff,.tif,.jpeg,.jpg";
 
 /**
  * India's store paper as the old form had it: one box that shows the file's name, with a round arrow button on its right

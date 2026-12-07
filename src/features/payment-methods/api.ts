@@ -29,3 +29,16 @@ export async function fetchSetup(signal?: AbortSignal) {
 
 export const removeCard = (paymentMethod: string) =>
   http.post<Envelope>("payment_method/remove", { payment_method: paymentMethod });
+
+/** Change the cardholder, expiry and address of a saved card. The card number cannot change. */
+export const updateCard = (input: {
+  payment_method: string;
+  name: string;
+  exp_month: number;
+  exp_year: number;
+  line1: string;
+  city: string;
+  state: string;
+  country: string;
+  postal_code: string;
+}) => http.post<Envelope>("payment_method/update", input);

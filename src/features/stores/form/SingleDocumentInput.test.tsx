@@ -1,7 +1,13 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoreDocumentFile } from "../types";
-import { DocumentRow, shownFileName, SingleDocumentInput } from "./StoreDocumentsField";
+import {
+  ACCEPT,
+  DocumentRow,
+  shownFileName,
+  SINGLE_ACCEPT,
+  SingleDocumentInput,
+} from "./StoreDocumentsField";
 
 const upload = vi.fn();
 const remove = vi.fn();
@@ -146,5 +152,14 @@ describe("Panama's store paper", () => {
     });
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(2));
     expect(onChange).toHaveBeenLastCalledWith([doc(1, "a.png"), doc(2, "b.png")]);
+  });
+});
+
+describe("the formats the pickers offer", () => {
+  const set = (accept: string) => accept.split(",").sort();
+
+  it("are the ones the labels list, and not Word", () => {
+    expect(set(ACCEPT)).toEqual([".jpeg", ".jpg", ".pdf", ".png", ".tif", ".tiff"]);
+    expect(set(SINGLE_ACCEPT)).toEqual(set(ACCEPT));
   });
 });
