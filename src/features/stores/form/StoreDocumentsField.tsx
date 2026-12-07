@@ -1,13 +1,13 @@
 "use client";
 
-import { FileUp, Trash2 } from "lucide-react";
+import { CircleArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { Field } from "@/shared/forms/Field";
 import { NativeSelect } from "@/shared/ui/NativeSelect";
 import { useConfirm } from "@/shared/confirm/ConfirmProvider";
 import { notify } from "@/shared/notify/notifier";
-import { Button } from "@/shared/ui/Button";
 import { Spinner } from "@/shared/ui/Loader";
+import { cn } from "@/shared/utils/cn";
 import type { StoreDocumentFile } from "../types";
 import { deleteStoreDocument, uploadStoreDocument } from "./storeFormApi";
 import { DOCUMENT_KINDS, type StoreFormValues } from "./storeForm";
@@ -21,7 +21,6 @@ export const IDENTITY_TYPES = ["Aadhar", "Voter card"] as const;
 export function DocumentRow({
   kind,
   label,
-  required,
   incrementId,
   files,
   onChange,
@@ -30,7 +29,6 @@ export function DocumentRow({
   /** What the server stores the paper as ("license", "Aadhar"...). */
   kind: string;
   label: string;
-  required: boolean;
   /** One file only: the upload button is hidden once there is one (India's identity paper). */
   single?: boolean;
   incrementId: string;
@@ -74,63 +72,50 @@ export function DocumentRow({
     }
   }
 
+  // as in the old form: a box for the paper, a wide round outlined button, and the files under it (dotted, with an X)
   return (
-    <div className="space-y-2 rounded-md border border-border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">
-          {label}
-          {required && <span className="text-danger"> *</span>}
-        </span>
-        {!(single && files.length >= 1) && (
-          <Button
+    <div className="rounded-sm border border-border p-3">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => input.current?.click()}
+        className="inline-flex w-full max-w-[25rem] items-center justify-center gap-2 rounded-full border border-heading bg-surface px-3 py-2.5 text-sm font-medium text-heading hover:bg-surface-muted disabled:opacity-60"
+      >
+        Upload {label}
+        {busy && <Spinner />}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept={ACCEPT}
+        multiple={!single}
+        hidden
+        aria-label={`Upload ${label}`}
+        onChange={(e) => void pick(e.target.files)}
+      />
+      {files.map((file) => (
+        <div key={file.id} className="mt-1.5 flex max-w-[25rem] items-center gap-2">
+          <div className="min-w-0 flex-1 border border-dotted border-heading bg-surface px-3 py-2.5 text-sm">
+            <a
+              href={file.url ?? undefined}
+              target="_blank"
+              rel="noreferrer"
+              className="block truncate text-heading hover:underline"
+            >
+              {shownFileName(file.image_name) || "File"}
+            </a>
+          </div>
+          <button
             type="button"
-            size="sm"
-            variant="outline-primary"
-            disabled={busy}
-            onClick={() => input.current?.click()}
+            aria-label={`Delete ${file.image_name}`}
+            title="Delete"
+            onClick={() => void remove(file)}
+            className="shrink-0 px-2 py-2 text-sm font-medium text-danger hover:opacity-80"
           >
-            {busy ? <Spinner /> : <FileUp className="size-4" aria-hidden />} Upload
-          </Button>
-        )}
-        <input
-          ref={input}
-          type="file"
-          accept={ACCEPT}
-          multiple={!single}
-          hidden
-          aria-label={`Upload ${label}`}
-          onChange={(e) => void pick(e.target.files)}
-        />
-      </div>
-      {files.length === 0 ? (
-        <p className="text-sm text-muted">
-          No file uploaded. JPG, PNG, TIFF, PDF, DOC or DOCX, up to {MAX_MB}MB.
-        </p>
-      ) : (
-        <ul className="space-y-1">
-          {files.map((file) => (
-            <li key={file.id} className="flex items-center justify-between gap-2">
-              <a
-                href={file.url ?? undefined}
-                target="_blank"
-                rel="noreferrer"
-                className="truncate text-primary underline"
-              >
-                {file.image_name?.replace(/^[0-9a-f]{8}_|^\d+_/, "") || "File"}
-              </a>
-              <Button
-                type="button"
-                size="sm"
-                variant="danger"
-                aria-label={`Delete ${file.image_name}`}
-                onClick={() => void remove(file)}
-              >
-                <Trash2 className="size-4" aria-hidden />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+            X
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
@@ -140,22 +125,18 @@ export function StoreDocumentsField({
   incrementId,
   value,
   onChange,
-  required,
 }: {
   incrementId: string;
   value: StoreFormValues["documents"];
   onChange: (documents: StoreFormValues["documents"]) => void;
-  /** Panama needs all four; India does not. */
-  required: boolean;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="space-y-3">
       {DOCUMENT_KINDS.map(({ kind, label }) => (
         <DocumentRow
           key={kind}
           kind={kind}
           label={label}
-          required={required}
           incrementId={incrementId}
           files={value[kind]}
           onChange={(files) => onChange({ ...value, [kind]: files })}
@@ -165,7 +146,110 @@ export function StoreDocumentsField({
   );
 }
 
-/** India's one identity paper: choose whether it is an Aadhar or a Voter card, then upload it (Angular `doc_type`). */
+/** The file name as the person knows it: the server puts a code in front of what they uploaded. */
+export const shownFileName = (name: string | null | undefined) =>
+  name?.replace(/^[0-9a-f]{8}_|^\d+_/, "") || "";
+
+const SINGLE_ACCEPT = ".pdf,.png,.tiff,.tif,.jpeg,.jpg";
+
+/**
+ * India's store paper as the old form had it: one box that shows the file's name, with a round arrow button on its right
+ * that opens the file picker (the label lists the file types). Choosing another file replaces the one uploaded.
+ */
+export function SingleDocumentInput({
+  kind,
+  incrementId,
+  files,
+  onChange,
+  error,
+  disabled = false,
+}: {
+  kind: string;
+  incrementId: string;
+  files: StoreDocumentFile[];
+  onChange: (files: StoreDocumentFile[]) => void;
+  error?: string;
+  /** Nothing can be picked yet (the document type is still to choose). */
+  disabled?: boolean;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const current = files[0];
+  const name = shownFileName(current?.image_name);
+
+  async function pick(list: FileList | null) {
+    const file = list?.[0];
+    if (input.current) input.current.value = "";
+    if (!file) return;
+    if (file.size > MAX_MB * 1024 * 1024) {
+      notify.toast.error(`${file.name} is larger than ${MAX_MB}MB`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const uploaded = await uploadStoreDocument(file, incrementId, kind);
+      onChange([uploaded]);
+      // the new paper replaces the old one: the old one is removed once the new one is safe
+      if (current) await deleteStoreDocument(current.id).catch(() => undefined);
+    } catch (error) {
+      notify.toast.error(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Field
+      label="Store Document (*.png, *.tiff, *.tif, *.jpg, *.jpeg, and *.pdf)"
+      required
+      error={error}
+    >
+      <div className="flex">
+        <button
+          type="button"
+          disabled={busy || disabled}
+          onClick={() => input.current?.click()}
+          className={cn(
+            "flex h-10 min-w-0 flex-1 items-center rounded-l-md border border-input bg-surface px-3 text-left",
+            !name && "text-muted",
+          )}
+        >
+          <span className="truncate">{name || "Choose file"}</span>
+        </button>
+        <button
+          type="button"
+          disabled={busy || disabled}
+          aria-label="Choose store document"
+          title="Choose file"
+          onClick={() => input.current?.click()}
+          className="flex h-10 w-11 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-input bg-surface-muted text-heading hover:bg-border"
+        >
+          {busy ? <Spinner /> : <CircleArrowRight className="size-5" aria-hidden />}
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept={SINGLE_ACCEPT}
+          hidden
+          aria-label="Store Document"
+          onChange={(e) => void pick(e.target.files)}
+        />
+      </div>
+      {current?.url && (
+        <a
+          href={current.url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-1 inline-block text-sm text-primary underline"
+        >
+          View file
+        </a>
+      )}
+    </Field>
+  );
+}
+
+/** India's identity paper: its type (Aadhar or Voter card), then the document box. Two fields, laid out by the form. */
 export function IdentityDocumentField({
   incrementId,
   type,
@@ -181,15 +265,35 @@ export function IdentityDocumentField({
   onFilesChange: (files: StoreDocumentFile[]) => void;
   typeError?: string;
 }) {
+  const confirm = useConfirm();
+
+  /** The paper was uploaded as one type, so another type means uploading it again: the old file goes first. */
+  async function changeType(next: string) {
+    if (files.length > 0) {
+      const ok = await confirm({
+        title: "Change document type",
+        text: "The uploaded document will be removed, and you will upload it again.",
+        confirmText: "Change",
+      });
+      if (!ok) return;
+      try {
+        await Promise.all(files.map((f) => deleteStoreDocument(f.id)));
+      } catch (error) {
+        notify.toast.error(error);
+        return;
+      }
+      onFilesChange([]);
+    }
+    onTypeChange(next);
+  }
+
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <>
       <Field label="Document Type" required error={typeError}>
         <NativeSelect
           wrapperClassName="block"
           value={type}
-          // a paper already uploaded keeps the type it was uploaded as, so it can only change after it is removed
-          disabled={files.length > 0}
-          onChange={(e) => onTypeChange(e.target.value)}
+          onChange={(e) => void changeType(e.target.value)}
         >
           <option value="">Document Type</option>
           {IDENTITY_TYPES.map((t) => (
@@ -199,19 +303,13 @@ export function IdentityDocumentField({
           ))}
         </NativeSelect>
       </Field>
-      {type ? (
-        <DocumentRow
-          kind={type}
-          label="Store Document"
-          required
-          single
-          incrementId={incrementId}
-          files={files}
-          onChange={onFilesChange}
-        />
-      ) : (
-        <p className="self-end pb-2 text-sm text-muted">Choose the document type to upload it.</p>
-      )}
-    </div>
+      <SingleDocumentInput
+        kind={type}
+        disabled={!type}
+        incrementId={incrementId}
+        files={files}
+        onChange={onFilesChange}
+      />
+    </>
   );
 }

@@ -2,12 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { MessageSquare } from "lucide-react";
-import { useState } from "react";
 import { useSessionStore } from "@/core/auth";
 import { CHAT_KEY, fetchUnread } from "./api";
 import { badgeCount, chatAllowed } from "./chatLogic";
 import { ChatPanel } from "./ChatPanel";
-import { useChatLive } from "./liveStore";
+import { useChatLive, useChatWindow } from "./liveStore";
 import { useChatSocket } from "./useChatSocket";
 
 /** The chat icon in the top bar, with the number of unread messages, and the chat window it opens. Hidden for anyone
@@ -15,7 +14,7 @@ import { useChatSocket } from "./useChatSocket";
 export function ChatButton() {
   const user = useSessionStore((s) => s.user);
   const allowed = chatAllowed(user);
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = useChatWindow();
   const connected = useChatLive((s) => s.connected);
   useChatSocket(allowed);
   const unread = useQuery({

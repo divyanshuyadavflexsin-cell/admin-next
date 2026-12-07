@@ -30,7 +30,8 @@ const nothing = holding([]);
 
 describe("every signed-in page is closed by default", () => {
   // `/forbidden` is the "no access" page itself: it holds nothing and belongs to no module.
-  const all = pages().filter((p) => p !== "/forbidden");
+  // `/account-settings` is the person's own account: every panel user may open it (tested below).
+  const all = pages().filter((p) => p !== "/forbidden" && p !== "/account-settings");
 
   it("found the pages", () => {
     expect(all.length).toBeGreaterThan(40);
@@ -54,8 +55,10 @@ describe("every signed-in page is closed by default", () => {
     const adminOnly = MENU.flatMap((m) => m.subItems ?? [])
       .filter((s) => s.visibleFor && !s.visibleFor.includes("staff"))
       .flatMap((s) => [s.link, s.sublink].filter((x): x is string => Boolean(x)));
+    // The Sub Admin menu entry is switched off for now, so its pages are open to an admin only.
+    const off = ["/subadmin"];
     const unexplained = closed.filter(
-      (p) => !adminOnly.some((a) => p === a || p.startsWith(`${a}/`)),
+      (p) => ![...adminOnly, ...off].some((a) => p === a || p.startsWith(`${a}/`)),
     );
     expect(unexplained).toEqual([]);
   });
@@ -63,6 +66,23 @@ describe("every signed-in page is closed by default", () => {
   it("opens everything to an admin", () => {
     expect(all.filter((p) => !isRouteAllowed(p, { user_type: "admin", permissions: [] }))).toEqual(
       [],
+    );
+  });
+});
+
+describe("the account page is open to every panel user and to nobody else", () => {
+  it("opens to an admin, a vendor, a staff member and a sub admin with no permission at all", () => {
+    for (const user_type of ["admin", "vendor", "staff", "sub_admin"]) {
+      expect(isRouteAllowed("/account-settings", { user_type, permissions: [] }), user_type).toBe(
+        true,
+      );
+    }
+  });
+
+  it("stays closed to a customer, and its look-alikes are not opened by it", () => {
+    expect(isRouteAllowed("/account-settings", { user_type: "user", permissions: [] })).toBe(false);
+    expect(isRouteAllowed("/account-settingsx", { user_type: "staff", permissions: [] })).toBe(
+      false,
     );
   });
 });

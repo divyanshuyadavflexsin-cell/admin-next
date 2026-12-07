@@ -42,6 +42,34 @@ export const emptyPerson = (countryId: number | null | undefined): PersonValues 
 export const today = () => new Date().toISOString().slice(0, 10);
 const text = z.string().trim();
 
+/** The newest birthday a person may have: they must be at least 18 years old. */
+export function latestBirthday(now: Date = new Date()): string {
+  const d = new Date(Date.UTC(now.getFullYear() - 18, now.getMonth(), now.getDate()));
+  return d.toISOString().slice(0, 10);
+}
+export const ADULT_MESSAGE = "The person must be at least 18 years old";
+
+/** How many digits a phone number has, by the calling code picked beside it: India's have exactly 10, Panama's 7 or 8. */
+const PHONE_DIGITS: Record<string, { min: number; max: number; country: string }> = {
+  "+91": { min: 10, max: 10, country: "India" },
+  "+507": { min: 7, max: 8, country: "Panama" },
+};
+export const phoneMaxDigits = (callingCode: string) => PHONE_DIGITS[callingCode]?.max ?? 15;
+/** What is wrong with a phone number, or null (a country with no rule here is left alone). */
+export function phoneProblem(callingCode: string, mobile: string): string | null {
+  const rule = PHONE_DIGITS[callingCode];
+  if (!rule || !mobile) return null;
+  const digits = mobile.replace(/\D/g, "").length;
+  if (digits >= rule.min && digits <= rule.max) return null;
+  const count = rule.min === rule.max ? `${rule.min} digits` : `${rule.min} to ${rule.max} digits`;
+  return `A phone number in ${rule.country} has ${count}`;
+}
+/** The rule that needs two fields at once, for a form's schema (`.superRefine(personRules)`). */
+export function personRules(v: { calling_code: string; mobile: string }, ctx: z.RefinementCtx) {
+  const message = phoneProblem(v.calling_code, v.mobile);
+  if (message) ctx.addIssue({ code: "custom", path: ["mobile"], message });
+}
+
 /** The rules the two forms share. A form adds its own fields to this shape. */
 export const personShape = {
   image: z
@@ -53,7 +81,8 @@ export const personShape = {
   gender: text.min(1, "Gender is required"),
   dob: text
     .min(1, "Date of birth is required")
-    .refine((v) => v === "" || v < today(), "Date of birth must be before today"),
+    .refine((v) => v === "" || v < today(), "Date of birth must be before today")
+    .refine((v) => v === "" || v >= today() || v <= latestBirthday(), ADULT_MESSAGE),
   employee_position_name: text.min(1, "Employee position is required"),
   role: text.min(1, "Role is required"),
   active: z.boolean(),
@@ -73,6 +102,10 @@ export function personDraftProblems(values: PersonValues) {
     problems.push({ field: "email", message: "Enter a valid email address" });
   if (values.dob && values.dob >= today())
     problems.push({ field: "dob", message: "Date of birth must be before today" });
+  else if (values.dob && values.dob > latestBirthday())
+    problems.push({ field: "dob", message: ADULT_MESSAGE });
+  const phone = phoneProblem(values.calling_code, values.mobile.trim());
+  if (phone) problems.push({ field: "mobile", message: phone });
   return problems;
 }
 

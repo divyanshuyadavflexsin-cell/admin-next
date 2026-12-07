@@ -25,7 +25,13 @@ describe("admin menu", () => {
     expect(labels(visible)).toContain("Product");
     expect(labels(visible)).not.toContain("Ecommerce");
     expect(labels(visible)).not.toContain("Account Info");
-    expect(labels(visible)).toHaveLength(17); // includes the new Report group
+    expect(labels(visible)).not.toContain("Sub Admin"); // switched off for now
+    expect(labels(visible)).toHaveLength(16); // includes the new Report group
+  });
+
+  it("puts Chat right after Category Management", () => {
+    const names = labels(getVisibleMenu(MENU, admin)).map((l) => (l ?? "").trim());
+    expect(names[names.indexOf("Category Management") + 1]).toBe("Chat");
   });
 
   it("shows everything with staging on", () => {

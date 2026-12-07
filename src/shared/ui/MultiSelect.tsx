@@ -1,8 +1,8 @@
 "use client";
 
 import * as Popover from "@radix-ui/react-popover";
-import { Check, ChevronDown, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Check, ChevronDown, Search, X } from "lucide-react";
+import { useId, useMemo, useState } from "react";
 import { useFieldControl } from "@/shared/forms/Field";
 import { cn } from "@/shared/utils/cn";
 import { matchesQuery, type ComboboxOption } from "./Combobox";
@@ -31,6 +31,7 @@ export function MultiSelect({
   emptyText = "Nothing found",
   disabled,
   className,
+  chips = false,
   "aria-label": ariaLabel,
 }: {
   options: ComboboxOption[];
@@ -41,9 +42,15 @@ export function MultiSelect({
   emptyText?: string;
   disabled?: boolean;
   className?: string;
+  /**
+   * Show what is ticked as small tags with a cross, inside the box (the old admin's multi-select): `allLabel` is then
+   * the hint of an empty box, and there is no "all" row.
+   */
+  chips?: boolean;
   "aria-label"?: string;
 }) {
   const field = useFieldControl();
+  const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const shown = useMemo(() => options.filter((o) => matchesQuery(o, query)), [options, query]);
@@ -59,23 +66,90 @@ export function MultiSelect({
         if (next) setQuery("");
       }}
     >
-      <Popover.Trigger
-        type="button"
-        id={field.id}
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        disabled={disabled}
-        className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-surface pl-3 pr-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50",
-          className,
-        )}
-      >
-        <span className={cn("truncate", values.length === 0 && "text-muted")}>
-          {selectionSummary(options, values, allLabel)}
-        </span>
-        <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
-      </Popover.Trigger>
+      {chips ? (
+        <Popover.Trigger asChild>
+          {/* a box, not a button: the tags inside it have buttons of their own */}
+          <div
+            role="combobox"
+            id={field.id}
+            aria-label={ariaLabel}
+            aria-haspopup="listbox"
+            aria-controls={listId}
+            aria-expanded={open}
+            aria-disabled={disabled || undefined}
+            tabIndex={disabled ? -1 : 0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                if (!disabled) setOpen(true);
+              }
+            }}
+            className={cn(
+              "flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-md border border-input bg-surface py-1 pl-2 pr-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-disabled:opacity-50",
+              className,
+            )}
+          >
+            <span className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+              {values.length === 0 && <span className="px-1 text-muted">{allLabel}</span>}
+              {values.map((value) => {
+                const label = options.find((o) => o.value === value)?.label ?? value;
+                return (
+                  <span
+                    key={value}
+                    className="inline-flex max-w-full items-center gap-1 rounded-sm bg-primary px-1.5 py-0.5 text-xs text-primary-foreground"
+                  >
+                    <button
+                      type="button"
+                      aria-label={`Remove ${label}`}
+                      disabled={disabled}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onChange(values.filter((v) => v !== value));
+                      }}
+                      className="leading-none hover:opacity-80"
+                    >
+                      <X className="size-3" aria-hidden />
+                    </button>
+                    <span className="truncate">{label}</span>
+                  </span>
+                );
+              })}
+            </span>
+            {values.length > 0 && !disabled && (
+              <button
+                type="button"
+                aria-label="Clear all"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChange([]);
+                }}
+                className="text-muted hover:text-foreground"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            )}
+            <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
+          </div>
+        </Popover.Trigger>
+      ) : (
+        <Popover.Trigger
+          type="button"
+          id={field.id}
+          aria-label={ariaLabel}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          disabled={disabled}
+          className={cn(
+            "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-surface pl-3 pr-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50",
+            className,
+          )}
+        >
+          <span className={cn("truncate", values.length === 0 && "text-muted")}>
+            {selectionSummary(options, values, allLabel)}
+          </span>
+          <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
+        </Popover.Trigger>
+      )}
       <Popover.Portal>
         <Popover.Content
           align="start"
@@ -94,8 +168,15 @@ export function MultiSelect({
               className="h-10 w-full bg-transparent outline-none placeholder:text-muted"
             />
           </div>
-          <ul role="listbox" aria-multiselectable className="max-h-60 overflow-y-auto p-1">
-            <Row checked={values.length === 0} label={allLabel} onClick={() => onChange([])} />
+          <ul
+            id={listId}
+            role="listbox"
+            aria-multiselectable
+            className="max-h-60 overflow-y-auto p-1"
+          >
+            {!chips && (
+              <Row checked={values.length === 0} label={allLabel} onClick={() => onChange([])} />
+            )}
             {shown.map((option) => (
               <Row
                 key={option.value}

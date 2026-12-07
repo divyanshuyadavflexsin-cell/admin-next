@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   emptyPerson,
+  personRules,
   GENDERS,
   personDraftProblems,
   personFromRecord,
@@ -23,7 +24,9 @@ export const emptyStaff = (countryId?: number | null): StaffFormValues => ({
 export const EMPTY_STAFF = emptyStaff(1);
 
 /** The rules for a finished staff member (a draft needs only a valid email, see `draftProblems`). */
-export const staffSchema = z.object({ ...personShape, store_ids: z.array(z.number()) });
+export const staffSchema = z
+  .object({ ...personShape, store_ids: z.array(z.number()) })
+  .superRefine(personRules);
 
 export const draftProblems = (values: StaffFormValues) => personDraftProblems(values);
 

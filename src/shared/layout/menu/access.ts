@@ -28,6 +28,9 @@ function entriesOf(menu: readonly MenuItem[]): Entry[] {
   return entries;
 }
 
+/** The person's own account (profile, password): every panel user may open it, whatever their role holds. */
+export const ACCOUNT_PATH = "/account-settings";
+
 /** Pages that change something (edit forms, the inventory manager) need the EDIT action, not just the right to look. */
 const CHANGES = /(^|\/)(edit|manage|[a-z-]*-edit|edit-[a-z-]*|manage-[a-z-]*)(\/|$)/;
 
@@ -50,6 +53,7 @@ export function isRouteAllowed(
   options: { menu?: readonly MenuItem[]; staging?: boolean } = {},
 ): boolean {
   if (viewer.user_type === "admin") return true;
+  if (covers(ACCOUNT_PATH, pathname)) return viewer.user_type !== "user"; // a customer has no panel
   const menu = options.menu ?? MENU;
   const visible = getVisibleMenu(menu, viewer, options);
   const visibleLinks = new Set(entriesOf(visible).map((e) => e.link));

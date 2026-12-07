@@ -57,6 +57,8 @@ function Files({ files }: { files: StoreDocumentFile[] }) {
   );
 }
 
+const panamaPlace = (p: { country_name?: string | null }) => p.country_name === "Panama";
+
 function DetailBody({ store }: { store: StoreDetail }) {
   const a = store.address;
   const b = store.bank_details;
@@ -66,8 +68,8 @@ function DetailBody({ store }: { store: StoreDetail }) {
     ["City / District", p.city],
     ["Township", p.township],
     ["Neighborhood", p.neighborhood],
-    ["Address Line 1", p.address_1],
-    ["Address Line 2", p.address_2],
+    [panamaPlace(p) ? "Street or Avenue" : "Address Line 1", p.address_1],
+    [panamaPlace(p) ? "Name of Building, Floor, Office No., etc." : "Address Line 2", p.address_2],
   ];
   const d = store.documents;
   return (

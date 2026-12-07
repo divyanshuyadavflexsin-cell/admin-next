@@ -32,6 +32,9 @@ import { StoreBankStep } from "./StoreBankStep";
 import { StoreDetailsStep } from "./StoreDetailsStep";
 import { StoreStaffStep } from "./StoreStaffStep";
 
+/** The old admin's `btn btn-primary`: every button of the store steps is solid navy (#153450). */
+const NAVY = "bg-sidebar text-white hover:bg-sidebar/90";
+
 const STEPS = ["Store Details", "Staff Details", "Bank Details"];
 
 /**
@@ -168,33 +171,33 @@ function StoreFormBody({ storeId }: { storeId?: number }) {
                 </div>
                 <div className="mt-6 flex flex-wrap justify-end gap-3">
                   {step > 0 && (
-                    <Button type="button" variant="outline" onClick={() => setStep(step - 1)}>
+                    <Button type="button" className={NAVY} onClick={() => setStep(step - 1)}>
                       Previous
                     </Button>
                   )}
                   {/* Details and staff are optional steps: Skip moves on without checking them, once the store has a name
                       (the last step's Submit checks everything and brings you back to what is missing). */}
                   {step < STEPS.length - 1 && (
-                    <Button type="button" variant="outline" onClick={skip}>
+                    <Button type="button" className={NAVY} onClick={skip}>
                       Skip
                     </Button>
                   )}
                   {isDraft ? (
-                    <Button type="button" variant="outline" onClick={saveForLater} disabled={busy}>
+                    <Button type="button" className={NAVY} onClick={saveForLater} disabled={busy}>
                       Save for later
                     </Button>
                   ) : (
                     // a store that is already live cannot go back to being a draft, so it is saved as it is
-                    <Button type="button" variant="outline" onClick={submit} disabled={busy}>
+                    <Button type="button" className={NAVY} onClick={submit} disabled={busy}>
                       Save Changes
                     </Button>
                   )}
                   {step < STEPS.length - 1 ? (
-                    <Button type="button" onClick={goNext}>
+                    <Button type="button" className={NAVY} onClick={goNext}>
                       Next
                     </Button>
                   ) : (
-                    <Button type="button" onClick={submit} disabled={busy}>
+                    <Button type="button" className={NAVY} onClick={submit} disabled={busy}>
                       Submit
                     </Button>
                   )}

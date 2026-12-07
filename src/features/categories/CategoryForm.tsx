@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -220,7 +220,7 @@ export function CategoryForm({
             </fieldset>
 
             <fieldset>
-              <legend className="mb-1 text-sm font-medium text-heading">Features</legend>
+              <legend className="mb-1 text-sm font-medium text-heading">Add features</legend>
               <div className="space-y-2">
                 {features.fields.map((f, i) => (
                   <div key={f.id} className="flex gap-2">
@@ -244,11 +244,11 @@ export function CategoryForm({
                 ))}
                 <Button
                   type="button"
-                  variant="primary"
                   size="sm"
                   onClick={() => features.append({ value: "" })}
+                  className="rounded-full bg-sidebar px-4 text-white hover:bg-sidebar/90"
                 >
-                  <Plus className="size-4" aria-hidden /> Add feature
+                  Add more
                 </Button>
               </div>
             </fieldset>
@@ -322,15 +322,24 @@ export function CategoryForm({
               )}
             </div>
 
-            <div className="flex gap-3">
-              <Button type="submit" disabled={save.isPending}>
-                {title}
+            {/* as in the old form: a line, then small buttons on the right (Add in the navy, Cancel in grey) */}
+            <div className="flex justify-end gap-2 border-t border-border pt-4">
+              <Button
+                type="submit"
+                size="sm"
+                disabled={save.isPending}
+                className="bg-sidebar text-white hover:bg-sidebar/90"
+              >
+                {editing ? "Update" : "Add"}
               </Button>
-              {embedded && (
-                <Button type="button" variant="outline" onClick={onDone}>
-                  Cancel
-                </Button>
-              )}
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => (onDone ? onDone() : router.push("/category/category-list"))}
+              >
+                Cancel
+              </Button>
             </div>
           </form>
         )}

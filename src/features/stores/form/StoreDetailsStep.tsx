@@ -13,11 +13,11 @@ import { ImageGuidelines } from "@/shared/upload/ImageGuidelines";
 import { ImageUploader } from "@/shared/upload/ImageUploader";
 import { uploadImage, type StoredImage } from "@/shared/upload/uploadApi";
 import { OpenHoursEditor } from "./OpenHoursEditor";
-import { districtsOf, townshipsOf, withCurrent, type Province } from "./places";
+import { districtsOf, panamaPinFields, townshipsOf, withCurrent, type Province } from "./places";
 import { PANAMA, phoneLimits, type StoreFormValues } from "./storeForm";
 import { IdentityDocumentField, StoreDocumentsField } from "./StoreDocumentsField";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
       <h2 className="text-base font-semibold">{title}</h2>
@@ -48,7 +48,6 @@ function PinLocation({
     register,
     control,
     setValue,
-    getValues,
     clearErrors,
     formState: { errors },
   } = useFormContext<StoreFormValues>();
@@ -69,19 +68,16 @@ function PinLocation({
     set("latitude", String(place.latitude));
     set("longitude", String(place.longitude));
     const { parts } = place;
-    if (panama && !getValues("address_1") && parts.street) set("address_1", parts.street);
-    const province = matchName(provinces ?? [], parts.province);
-    if (province) set("state_id", String(province.id));
-    if (!panama) {
-      if (parts.city || parts.district) set("city", parts.city || parts.district);
+    if (panama) {
+      // the street follows the pin (also when it is moved), as do the lists the map knows
+      Object.entries(panamaPinFields(parts, provinces)).forEach(([name, value]) =>
+        set(name as keyof StoreFormValues, value),
+      );
       return;
     }
-    const districts = province?.districts ?? [];
-    const district = matchName(districts, parts.district) ?? matchName(districts, parts.city);
-    if (province) set("city", district?.name ?? "");
-    const township = matchName(district?.townships ?? [], parts.township);
-    set("township", township?.name ?? "");
-    if (parts.neighborhood) set("neighborhood", parts.neighborhood);
+    const province = matchName(provinces ?? [], parts.province);
+    if (province) set("state_id", String(province.id));
+    if (parts.city || parts.district) set("city", parts.city || parts.district);
   }
 
   return (
@@ -257,11 +253,18 @@ function AddressFields({ countryId, locate }: { countryId: number; locate: boole
         <Field label="Neighborhood" required error={errors.neighborhood?.message}>
           <Input placeholder="Neighborhood" {...register("neighborhood")} />
         </Field>
-        <Field label="Address Line 1" required error={errors.address_1?.message}>
-          <Input placeholder="Address Line 1" {...register("address_1")} />
+        <Field label="Street or Avenue" required error={errors.address_1?.message}>
+          <Input placeholder="Street or Avenue" {...register("address_1")} />
         </Field>
-        <Field label="Address Line 2" required error={errors.address_2?.message}>
-          <Input placeholder="Address Line 2" {...register("address_2")} />
+        <Field
+          label="Name of Building, Floor, Office No., etc."
+          required
+          error={errors.address_2?.message}
+        >
+          <Input
+            placeholder="Name of Building, Floor, Office No., etc."
+            {...register("address_2")}
+          />
         </Field>
       </div>
     </div>
@@ -319,38 +322,39 @@ export function StoreDetailsStep({ countryId, locate }: { countryId: number; loc
             {phone}
           </div>
         ) : (
-          <div className="space-y-5">
-            <div className="grid gap-5 sm:grid-cols-2">
+          // India, in the old form's order: two columns, filled top to bottom
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-5">
               <Field label="Store Name" required error={errors.store_name?.message}>
                 <Input placeholder="Store Name" {...register("store_name")} />
               </Field>
-            </div>
-            <Controller
-              control={control}
-              name="documents"
-              render={({ field: docs }) => (
-                <Controller
-                  control={control}
-                  name="identity_type"
-                  render={({ field: type }) => (
-                    <IdentityDocumentField
-                      incrementId={incrementId}
-                      type={type.value}
-                      onTypeChange={type.onChange}
-                      files={docs.value.identity}
-                      onFilesChange={(files) => docs.onChange({ ...docs.value, identity: files })}
-                      typeError={errors.identity_type?.message}
-                    />
-                  )}
-                />
-              )}
-            />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Website Url" required error={errors.website?.message}>
-                <Input placeholder="Website Url" {...register("website")} />
+              <Controller
+                control={control}
+                name="documents"
+                render={({ field: docs }) => (
+                  <Controller
+                    control={control}
+                    name="identity_type"
+                    render={({ field: type }) => (
+                      <IdentityDocumentField
+                        incrementId={incrementId}
+                        type={type.value}
+                        onTypeChange={type.onChange}
+                        files={docs.value.identity}
+                        onFilesChange={(files) => docs.onChange({ ...docs.value, identity: files })}
+                        typeError={errors.identity_type?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
+              <Field label="Website URL" required error={errors.website?.message}>
+                <Input placeholder="Website URL" {...register("website")} />
               </Field>
-              <Field label="RUC" required error={errors.ruc?.message}>
-                <Input placeholder="RUC" {...register("ruc")} />
+            </div>
+            <div className="space-y-5">
+              <Field label="#RUC" required error={errors.ruc?.message}>
+                <Input placeholder="#RUC" {...register("ruc")} />
               </Field>
               <Field label="Store Registration Id" required error={errors.store_reg_id?.message}>
                 <Input placeholder="Store Registration Id" {...register("store_reg_id")} />
@@ -368,6 +372,32 @@ export function StoreDetailsStep({ countryId, locate }: { countryId: number; loc
         <AddressFields countryId={countryId} locate={locate} />
       </Section>
 
+      {panama && (
+        <Section
+          title={
+            <>
+              Store Documents<span className="text-danger">*</span>{" "}
+              <span className="text-sm font-medium">
+                (Upload using *.png, *.tiff, *.tif, *.jpg, *.jpeg, and *.pdf files, with max of 10
+                MB per file.)
+              </span>
+            </>
+          }
+        >
+          <Controller
+            control={control}
+            name="documents"
+            render={({ field }) => (
+              <StoreDocumentsField
+                incrementId={incrementId}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        </Section>
+      )}
+
       <Section title="Opening Hours">
         <Controller
           control={control}
@@ -377,23 +407,6 @@ export function StoreDetailsStep({ countryId, locate }: { countryId: number; loc
           )}
         />
       </Section>
-
-      {panama && (
-        <Section title="Store Documents">
-          <Controller
-            control={control}
-            name="documents"
-            render={({ field }) => (
-              <StoreDocumentsField
-                incrementId={incrementId}
-                value={field.value}
-                onChange={field.onChange}
-                required
-              />
-            )}
-          />
-        </Section>
-      )}
 
       <Section title="Share up to 5 Store Images">
         <p className="text-sm font-medium text-heading">Store Images</p>

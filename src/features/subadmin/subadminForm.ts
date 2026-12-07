@@ -3,6 +3,7 @@ import {
   emptyPerson,
   GENDERS,
   personDraftProblems,
+  personRules,
   personFromRecord,
   personPayload,
   personShape,
@@ -60,6 +61,7 @@ export const subadminSchema = z
     address_2: text.min(1, "Address line 2 is required"),
   })
   .superRefine((v, ctx) => {
+    personRules(v, ctx);
     // Panama's old form also asked for a township and a neighborhood
     if (v.country === "Panama") {
       if (!v.township)

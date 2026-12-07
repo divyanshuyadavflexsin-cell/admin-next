@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { useSessionStore } from "@/core/auth";
-import { PersonFields, PersonStatus } from "@/features/people/PersonFields";
+import { PersonFields } from "@/features/people/PersonFields";
 import { fetchStoreChoices, STORES_KEY } from "@/features/stores/api";
 import { Field } from "@/shared/forms/Field";
 import { useApiMutation } from "@/shared/hooks/useApiMutation";
@@ -14,8 +14,8 @@ import { PageTitle } from "@/shared/layout/PageTitle";
 import { notify } from "@/shared/notify/notifier";
 import { Button } from "@/shared/ui/Button";
 import { Card, CardBody } from "@/shared/ui/Card";
-import { Checkbox } from "@/shared/ui/Checkbox";
 import { Loader } from "@/shared/ui/Loader";
+import { MultiSelect } from "@/shared/ui/MultiSelect";
 import { fetchStaffMember, saveStaff, saveStaffDraft, STAFF_KEY } from "./api";
 import {
   buildStaffPayload,
@@ -25,6 +25,9 @@ import {
   valuesFromStaff,
   type StaffFormValues,
 } from "./staffForm";
+
+/** The old admin's `btn btn-primary`: solid navy (#153450). */
+const NAVY = "bg-sidebar text-white hover:bg-sidebar/90";
 
 /** What a staff form needs to run inside a window on another page (the store form's "Add Staff-Member"). */
 export interface EmbeddedStaff {
@@ -110,52 +113,62 @@ function StaffFormBody({ staffId, embedded }: { staffId?: number; embedded?: Emb
       ) : (
         <FormProvider {...methods}>
           <form noValidate onSubmit={(e) => e.preventDefault()} className="space-y-6">
-            <PersonFields editing={editing} />
+            <PersonFields
+              editing={editing}
+              stores={
+                <Field
+                  label="Affiliated Stores"
+                  hint="List the stores the staff member will work at."
+                >
+                  <Controller
+                    control={control}
+                    name="store_ids"
+                    render={({ field }) => (
+                      <MultiSelect
+                        aria-label="Affiliated Stores"
+                        options={(stores.data ?? []).map((s) => ({
+                          value: String(s.id),
+                          label: s.store_name,
+                        }))}
+                        values={field.value.map(String)}
+                        onChange={(values) => field.onChange(values.map(Number))}
+                        allLabel="Select Store"
+                        chips
+                        searchPlaceholder="Search store..."
+                        emptyText="No stores found"
+                      />
+                    )}
+                  />
+                </Field>
+              }
+            />
 
-            <Field label="Affiliated Stores" hint="The stores this person works at.">
-              <Controller
-                control={control}
-                name="store_ids"
-                render={({ field }) =>
-                  (stores.data ?? []).length === 0 ? (
-                    <p className="text-sm text-muted">No stores yet.</p>
-                  ) : (
-                    <ul className="grid max-h-56 gap-2 overflow-y-auto rounded-md border border-border p-3 sm:grid-cols-2">
-                      {(stores.data ?? []).map((store) => (
-                        <li key={store.id}>
-                          <Checkbox
-                            label={store.store_name}
-                            checked={field.value.includes(store.id)}
-                            onChange={(e) =>
-                              field.onChange(
-                                e.target.checked
-                                  ? [...field.value, store.id]
-                                  : field.value.filter((id) => id !== store.id),
-                              )
-                            }
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  )
+            {/* as in the old form: small buttons from the left, Cancel in grey and the others in navy */}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={
+                  embedded
+                    ? embedded.onCancel
+                    : () => router.push("/staff-member/staff-member-list")
                 }
-              />
-            </Field>
-
-            <PersonStatus />
-
-            <div className="flex flex-wrap justify-end gap-3">
-              {embedded && (
-                <Button type="button" variant="outline" onClick={embedded.onCancel}>
-                  Cancel
-                </Button>
-              )}
+              >
+                Cancel
+              </Button>
               {!editing && (
-                <Button type="button" variant="outline" onClick={saveForLater} disabled={busy}>
+                <Button
+                  type="button"
+                  size="sm"
+                  className={NAVY}
+                  onClick={saveForLater}
+                  disabled={busy}
+                >
                   Save for later
                 </Button>
               )}
-              <Button type="button" onClick={submit} disabled={busy}>
+              <Button type="button" size="sm" className={NAVY} onClick={submit} disabled={busy}>
                 Submit
               </Button>
             </div>

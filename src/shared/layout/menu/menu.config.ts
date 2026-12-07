@@ -219,23 +219,24 @@ export const MENU: MenuItem[] = [
       },
     ],
   },
-  {
-    label: "Sub Admin",
-    icon: "bxs-user-rectangle",
-    production: true,
-    subItems: [
-      {
-        label: "Add Sub Admin",
-        link: "/subadmin/add-subadmin",
-        permission: "ADD",
-      },
-      {
-        label: "Sub Admin List",
-        link: "/subadmin/subadmin-list",
-        permission: "VIEW",
-      },
-    ],
-  },
+  // Sub Admin is not needed for now: its pages stay in the app, only the menu entry is off.
+  // {
+  //   label: "Sub Admin",
+  //   icon: "bxs-user-rectangle",
+  //   production: true,
+  //   subItems: [
+  //     {
+  //       label: "Add Sub Admin",
+  //       link: "/subadmin/add-subadmin",
+  //       permission: "ADD",
+  //     },
+  //     {
+  //       label: "Sub Admin List",
+  //       link: "/subadmin/subadmin-list",
+  //       permission: "VIEW",
+  //     },
+  //   ],
+  // },
   {
     label: " CMS Pages",
     icon: "bx-money",

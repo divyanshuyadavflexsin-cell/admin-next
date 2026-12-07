@@ -19,10 +19,13 @@ import { useSessionReady } from "./useSessionReady";
 export function AdminShell({
   children,
   topbarActions,
+  chatMenuItem,
 }: {
   children: React.ReactNode;
   /** Extra buttons in the top bar, given by the app (shared code cannot import features). */
   topbarActions?: React.ReactNode;
+  /** The "Chat" row of the side menu, given by the app for the same reason. */
+  chatMenuItem?: React.ReactNode;
 }) {
   const ready = useSessionReady();
   const user = useSessionStore((s) => s.user);
@@ -41,7 +44,7 @@ export function AdminShell({
       <Topbar actions={topbarActions} />
       {/* The sidebar reads the current path, which is request data: it must sit inside Suspense. */}
       <Suspense fallback={null}>
-        <Sidebar />
+        <Sidebar chatItem={chatMenuItem} />
       </Suspense>
       <main
         className={cn(

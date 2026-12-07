@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useSessionStore } from "@/core/auth";
 import { cn } from "@/shared/utils/cn";
 import { hasActiveDescendant, isItemActive } from "./menu/active";
@@ -16,14 +16,21 @@ import { useLayoutStore } from "./layoutStore";
 const titleCase = (s = "") =>
   s.replace(/\w\S*/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
 
-export function Sidebar({ staging = false }: { staging?: boolean }) {
+export function Sidebar({
+  staging = false,
+  chatItem,
+}: {
+  staging?: boolean;
+  /** The "Chat" row, given by the app (it opens the chat window, and shared code cannot import features). */
+  chatItem?: React.ReactNode;
+}) {
   const pathname = usePathname();
   const user = useSessionStore((s) => s.user);
   const { collapsed, mobileOpen, setMobileOpen } = useLayoutStore();
 
-  // Chat trigger items need the chat drawer (chat migration). Until then they are not rendered.
+  // The Chat row is the app's (`chatItem`): it opens the chat window and hides itself for someone who may not chat.
   const items = useMemo(
-    () => (user ? getVisibleMenu(MENU, user, { staging }).filter((i) => !i.isChatTrigger) : []),
+    () => (user ? getVisibleMenu(MENU, user, { staging }) : []),
     [user, staging],
   );
 
@@ -47,14 +54,18 @@ export function Sidebar({ staging = false }: { staging?: boolean }) {
       >
         <nav className="py-3">
           <ul>
-            {items.map((item) => (
-              <TopLevelItem
-                key={item.label}
-                item={item}
-                pathname={pathname}
-                collapsed={collapsed}
-              />
-            ))}
+            {items.map((item) =>
+              item.isChatTrigger ? (
+                <Fragment key={item.label}>{chatItem}</Fragment>
+              ) : (
+                <TopLevelItem
+                  key={item.label}
+                  item={item}
+                  pathname={pathname}
+                  collapsed={collapsed}
+                />
+              ),
+            )}
           </ul>
         </nav>
       </aside>

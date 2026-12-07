@@ -68,3 +68,46 @@ describe("MultiSelect", () => {
     expect(screen.getByText("Nothing found")).toBeInTheDocument();
   });
 });
+
+describe("MultiSelect as tags", () => {
+  function Tags() {
+    const [values, setValues] = useState<string[]>([]);
+    return (
+      <MultiSelect
+        chips
+        aria-label="Stores"
+        options={OPTIONS}
+        values={values}
+        allLabel="Select Store"
+        onChange={setValues}
+      />
+    );
+  }
+
+  it("shows the hint when empty, a tag for each ticked option, and no 'all' row", async () => {
+    const user = userEvent.setup();
+    render(<Tags />);
+    expect(screen.getByText("Select Store")).toBeInTheDocument();
+    await user.click(screen.getByRole("combobox", { name: "Stores" }));
+    expect(screen.queryByRole("option", { name: /Select Store/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: /Ann Lee/ }));
+    await user.click(screen.getByRole("option", { name: /Cy Dow/ }));
+    expect(screen.getByRole("button", { name: "Remove Ann Lee" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove Cy Dow" })).toBeInTheDocument();
+    expect(screen.queryByText("Select Store")).not.toBeInTheDocument();
+  });
+
+  it("removes a tag with its cross, and everything with the clear button", async () => {
+    const user = userEvent.setup();
+    render(<Tags />);
+    await user.click(screen.getByRole("combobox", { name: "Stores" }));
+    await user.click(screen.getByRole("option", { name: /Ann Lee/ }));
+    await user.click(screen.getByRole("option", { name: /Bob Ray/ }));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Remove Ann Lee" }));
+    expect(screen.queryByRole("button", { name: "Remove Ann Lee" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove Bob Ray" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    expect(screen.getByText("Select Store")).toBeInTheDocument();
+  });
+});
