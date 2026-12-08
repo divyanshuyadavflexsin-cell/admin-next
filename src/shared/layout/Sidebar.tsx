@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/core/i18n";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -82,6 +83,7 @@ function TopLevelItem({
   pathname: string;
   collapsed: boolean;
 }) {
+  const t = useT();
   const [toggled, setToggled] = useState<boolean | null>(null);
   const toggleCollapsed = useLayoutStore((s) => s.toggleCollapsed);
 
@@ -93,12 +95,12 @@ function TopLevelItem({
           collapsed && "lg:hidden",
         )}
       >
-        {item.label}
+        {t(item.label ?? "")}
       </li>
     );
   }
 
-  const label = titleCase(item.label);
+  const label = t(titleCase(item.label));
   const row =
     "group flex items-center gap-3 px-5 py-2.5 text-sm transition-colors hover:text-sidebar-active";
   // Icons are dimmer than the label until the row is hovered or open (as in the Angular admin).
@@ -156,6 +158,7 @@ function TopLevelItem({
 }
 
 function SubItem({ item, pathname }: { item: MenuItem; pathname: string }) {
+  const t = useT();
   const active = isItemActive(pathname, item);
   return (
     <li>
@@ -167,7 +170,7 @@ function SubItem({ item, pathname }: { item: MenuItem; pathname: string }) {
           active && "text-sidebar-active",
         )}
       >
-        {item.label}
+        {t(item.label ?? "")}
       </Link>
     </li>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/core/i18n";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
@@ -42,6 +43,7 @@ export function Modal({
   footer,
   children,
 }: ModalProps) {
+  const t = useT();
   const sheet = variant === "sheet";
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -62,10 +64,10 @@ export function Modal({
             <Dialog.Title
               className={cn("pr-10 font-semibold text-heading", sheet ? "text-xl" : "pr-8 text-lg")}
             >
-              {title}
+              {t(title)}
             </Dialog.Title>
             {description && (
-              <Dialog.Description className="mt-1 text-muted">{description}</Dialog.Description>
+              <Dialog.Description className="mt-1 text-muted">{t(description)}</Dialog.Description>
             )}
           </div>
           {children && (
@@ -84,7 +86,7 @@ export function Modal({
             </div>
           )}
           <Dialog.Close
-            aria-label="Close"
+            aria-label={t("Close")}
             className={cn(
               "absolute rounded-md p-1 text-muted hover:bg-surface-muted hover:text-foreground",
               sheet ? "right-5 top-4 text-heading" : "right-4 top-4",

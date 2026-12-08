@@ -1,3 +1,6 @@
+"use client";
+
+import { useT, useTranslateNode } from "@/core/i18n";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
 import type { SortDirection } from "./listParams";
@@ -24,6 +27,8 @@ export interface DataTableProps<T> {
   loading?: boolean;
   /** Less padding between columns, for tables with many columns. */
   dense?: boolean;
+  /** Keep the cell values as saved when the page is translated (a list ticked in Language Settings). */
+  keepValues?: boolean;
 }
 
 const ariaSort = (active: boolean, direction: SortDirection) =>
@@ -39,7 +44,10 @@ export function DataTable<T>({
   emptyText = "No records found",
   loading,
   dense = false,
+  keepValues = false,
 }: DataTableProps<T>) {
+  const t = useT();
+  const tn = useTranslateNode();
   const padX = dense ? "px-2" : "px-4";
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
@@ -74,11 +82,11 @@ export function DataTable<T>({
                       onClick={() => onSort(col.sortKey!)}
                       className="inline-flex items-center gap-1.5 hover:text-primary"
                     >
-                      {col.header}
+                      {tn(col.header)}
                       <Icon className={cn("size-3.5", !direction && "text-muted")} aria-hidden />
                     </button>
                   ) : (
-                    col.header
+                    tn(col.header)
                   )}
                 </th>
               );
@@ -92,7 +100,11 @@ export function DataTable<T>({
               className="border-b border-border last:border-b-0 hover:bg-surface-muted/50"
             >
               {columns.map((col) => (
-                <td key={col.key} className={cn("py-3 align-middle", padX, col.className)}>
+                <td
+                  key={col.key}
+                  translate={keepValues ? "no" : undefined}
+                  className={cn("py-3 align-middle", padX, col.className)}
+                >
                   {col.cell(row, index)}
                 </td>
               ))}
@@ -101,7 +113,7 @@ export function DataTable<T>({
         </tbody>
       </table>
       {rows.length === 0 && !loading && (
-        <p className="px-4 py-10 text-center text-muted">{emptyText}</p>
+        <p className="px-4 py-10 text-center text-muted">{t(emptyText)}</p>
       )}
     </div>
   );

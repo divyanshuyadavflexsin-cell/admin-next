@@ -1,5 +1,6 @@
 "use client";
 
+import { useKeepListValues } from "./skipTranslate";
 import { Card, CardBody } from "@/shared/ui/Card";
 import { Loader } from "@/shared/ui/Loader";
 import { AlphabetFilter } from "./AlphabetFilter";
@@ -61,6 +62,7 @@ export function ServerListTable<T>({
   const { params, setPage, setPerPage, setKeyword, setAlphabet, setFilters, toggleSort } =
     useListParams(undefined, filterKeys);
   const { data, isPending, isFetching } = useServerList(queryKey, params, fetcher);
+  const keepValues = useKeepListValues();
 
   const body = (
     <div className="space-y-4">
@@ -86,6 +88,7 @@ export function ServerListTable<T>({
         loading={isFetching}
         emptyText={params.keyword ? "No results match your search" : emptyText}
         dense={dense}
+        keepValues={keepValues}
       />
       <Pagination
         page={params.page}

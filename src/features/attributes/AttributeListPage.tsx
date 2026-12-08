@@ -1,6 +1,6 @@
 "use client";
 
-import { List, Pencil, Plus, Trash2 } from "lucide-react";
+import { Boxes, List, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Can } from "@/core/auth";
 import { DELETE_CONFIRM, useConfirm } from "@/shared/confirm/ConfirmProvider";
@@ -33,20 +33,6 @@ export function AttributeListPage() {
     { key: "no", header: "S.No", cell: (_row, index) => index + 1, className: "w-20" },
     { key: "name", header: "Name", sortKey: "attribute_name", cell: (a) => a.attribute_name },
     {
-      key: "values",
-      header: "Values",
-      cell: (a) => (
-        <span title={a.attribute_values.map((v) => v.attribute_value_name).join(", ")}>
-          {a.attribute_values.length
-            ? `${a.attribute_values.length}: ${a.attribute_values
-                .slice(0, 3)
-                .map((v) => v.attribute_value_name)
-                .join(", ")}${a.attribute_values.length > 3 ? "..." : ""}`
-            : "-"}
-        </span>
-      ),
-    },
-    {
       key: "created",
       header: "Created At",
       sortKey: "created_at",
@@ -67,6 +53,19 @@ export function AttributeListPage() {
             >
               <Link href={`/attribute/attribute-value/${a.id}`}>
                 <List className="size-4" aria-hidden />
+              </Link>
+            </Button>
+          </Can>
+          <Can module="Product" action="VIEW">
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              aria-label={`View products of ${a.attribute_name}`}
+              title="View products"
+            >
+              <Link href={`/attribute/attribute-products/${a.id}`}>
+                <Boxes className="size-4" aria-hidden />
               </Link>
             </Button>
           </Can>

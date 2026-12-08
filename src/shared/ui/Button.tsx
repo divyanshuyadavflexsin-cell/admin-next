@@ -1,5 +1,8 @@
+"use client";
+
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import { useTranslateNode } from "@/core/i18n";
 import { cn } from "@/shared/utils/cn";
 
 /** One button. Variants map to semantic tokens, so new colors never need new components. */
@@ -31,7 +34,14 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
-export function Button({ className, variant, size, asChild, ...props }: ButtonProps) {
+export function Button({ className, variant, size, asChild, children, ...props }: ButtonProps) {
+  const tn = useTranslateNode();
   const Comp = asChild ? Slot : "button";
-  return <Comp className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  // text inside a button (also next to an icon) is translated; anything else (a link for `asChild`) is left as it is
+  const text = Array.isArray(children) ? children.map((c) => tn(c)) : tn(children);
+  return (
+    <Comp className={cn(buttonVariants({ variant, size }), className)} {...props}>
+      {asChild ? children : text}
+    </Comp>
+  );
 }

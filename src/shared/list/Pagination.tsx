@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/core/i18n";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/shared/utils/cn";
 import { describeRange, pageCount, pageWindow } from "./listParams";
@@ -17,6 +20,7 @@ export function Pagination({
   total: number;
   onPageChange: (page: number) => void;
 }) {
+  const t = useT();
   if (total <= 0) return null; // Angular hid the footer when there were no records
   const count = pageCount(total, perPage);
   const range = describeRange(page, perPage, total);
@@ -24,7 +28,7 @@ export function Pagination({
   return (
     <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
       <p role="status" className="text-sm text-muted">
-        Showing {range.from} to {range.to} of {range.total} entries
+        {t("Showing {from} to {to} of {total} entries", range)}
       </p>
       <nav aria-label="Pagination" className="flex items-center gap-1">
         <button
@@ -32,7 +36,7 @@ export function Pagination({
           className={button}
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          aria-label="Previous page"
+          aria-label={t("Previous page")}
         >
           <ChevronLeft className="size-4" />
         </button>
@@ -61,7 +65,7 @@ export function Pagination({
           className={button}
           disabled={page >= count}
           onClick={() => onPageChange(page + 1)}
-          aria-label="Next page"
+          aria-label={t("Next page")}
         >
           <ChevronRight className="size-4" />
         </button>

@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link2Off } from "lucide-react";
 import { Button } from "@/shared/ui/Button";
-import { Checkbox } from "@/shared/ui/Checkbox";
+import { MultiSelect } from "@/shared/ui/MultiSelect";
 import { fetchCategoryAttributes, PRODUCT_FORM_KEY } from "./formApi";
 
 /** What is ticked: the chosen value ids of each attribute. */
@@ -58,26 +58,19 @@ export function ProductAttributesStep({
               </Button>
             )}
           </legend>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {attribute.attribute_values.map((value) => {
-              const chosen = current[attribute.id] ?? [];
-              return (
-                <Checkbox
-                  key={value.id}
-                  label={value.attribute_value_name}
-                  checked={chosen.includes(value.id)}
-                  onChange={(e) =>
-                    onChange({
-                      ...current,
-                      [attribute.id]: e.target.checked
-                        ? [...chosen, value.id]
-                        : chosen.filter((id) => id !== value.id),
-                    })
-                  }
-                />
-              );
-            })}
-          </div>
+          <MultiSelect
+            aria-label={attribute.attribute_name}
+            options={attribute.attribute_values.map((v) => ({
+              value: String(v.id),
+              label: v.attribute_value_name,
+            }))}
+            values={(current[attribute.id] ?? []).map(String)}
+            onChange={(values) => onChange({ ...current, [attribute.id]: values.map(Number) })}
+            allLabel="Select some items"
+            chips
+            searchPlaceholder="Search..."
+            emptyText="No values found"
+          />
         </fieldset>
       ))}
     </div>

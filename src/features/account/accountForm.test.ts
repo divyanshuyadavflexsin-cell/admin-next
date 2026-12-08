@@ -67,6 +67,7 @@ describe("what each kind of person sees on the account page", () => {
       "Payment History",
       "Membership History",
       "Security",
+      "Language Settings",
     ]);
     expect(nav("staff")).toEqual([
       "Profile",
@@ -74,6 +75,7 @@ describe("what each kind of person sees on the account page", () => {
       "Payment History",
       "Membership History",
       "Security",
+      "Language Settings",
     ]);
     expect(nav("admin")).toEqual([
       "Profile",
@@ -81,8 +83,9 @@ describe("what each kind of person sees on the account page", () => {
       "Subscription Plans",
       "Subscribers List",
       "Security",
+      "Language Settings",
     ]);
-    expect(nav("sub_admin")).toEqual(["Profile", "Security"]);
+    expect(nav("sub_admin")).toEqual(["Profile", "Security", "Language Settings"]);
     expect(nav("user")).toEqual([]);
   });
 

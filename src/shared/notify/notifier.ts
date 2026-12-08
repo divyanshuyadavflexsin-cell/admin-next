@@ -1,3 +1,4 @@
+import { tNow } from "@/core/i18n";
 import { toast } from "sonner";
 import { useAlertStore } from "./alertStore";
 import type { AlertItem } from "./alertStore";
@@ -50,9 +51,10 @@ type ShowAlert = (alert: Omit<AlertItem, "id">) => void;
 
 function createToasts(toasts: ToastFns): Toasts {
   return {
-    success: (message) => void toasts.success(toText(message) ?? "Done."),
-    error: (message) => void toasts.error(errorMessage(message), { duration: ERROR_DURATION_MS }),
-    info: (message) => void toasts.info(toText(message) ?? ""),
+    success: (message) => void toasts.success(tNow(toText(message) ?? "Done.")),
+    error: (message) =>
+      void toasts.error(tNow(errorMessage(message)), { duration: ERROR_DURATION_MS }),
+    info: (message) => void toasts.info(tNow(toText(message) ?? "")),
   };
 }
 

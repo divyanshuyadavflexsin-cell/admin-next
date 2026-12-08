@@ -2,7 +2,7 @@
 
 import { useQueries } from "@tanstack/react-query";
 import { Field } from "@/shared/forms/Field";
-import { NativeSelect } from "@/shared/ui/NativeSelect";
+import { Combobox } from "@/shared/ui/Combobox";
 import { CATEGORIES_KEY, fetchChildren } from "./api";
 
 /**
@@ -38,21 +38,17 @@ export function ParentCategoryPicker({
             key={parentId ?? "top"}
             label={level === 0 ? "Parent Id" : `Sub-Category(level-${level})`}
           >
-            <NativeSelect
-              wrapperClassName="block"
-              value={path[level] ?? ""}
-              onChange={(e) => {
-                const id = Number(e.target.value);
+            <Combobox
+              aria-label={level === 0 ? "Parent Id" : `Sub-Category(level-${level})`}
+              placeholder={level === 0 ? "Main Category" : "Select Sub Category"}
+              clearable
+              options={options.map((c) => ({ value: String(c.id), label: c.category_name }))}
+              value={path[level] ? String(path[level]) : ""}
+              onChange={(v) => {
+                const id = Number(v);
                 onChange(id ? [...path.slice(0, level), id] : path.slice(0, level));
               }}
-            >
-              <option value="">{level === 0 ? "Main Category" : "Select Sub Category"}</option>
-              {options.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.category_name}
-                </option>
-              ))}
-            </NativeSelect>
+            />
           </Field>
         );
       })}

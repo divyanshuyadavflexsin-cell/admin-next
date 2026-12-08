@@ -18,6 +18,7 @@ export const ACCOUNT_ITEMS = [
   { id: "plans", label: "Subscription Plans", icon: "list", for: ADMIN },
   { id: "subscribers", label: "Subscribers List", icon: "users", for: ADMIN },
   { id: "security", label: "Security", icon: "shield", for: EVERYONE },
+  { id: "language-settings", label: "Language Settings", icon: "globe", for: EVERYONE },
 ] as const;
 export type AccountItemId = (typeof ACCOUNT_ITEMS)[number]["id"];
 type AccountItem = (typeof ACCOUNT_ITEMS)[number];

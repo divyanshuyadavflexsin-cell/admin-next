@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useT } from "@/core/i18n";
 import { BackButton } from "./BackButton";
 import { resolveBackHref, type BreadcrumbItem } from "./backTargets";
 
@@ -12,11 +15,12 @@ export function PageTitle({
   breadcrumbs?: BreadcrumbItem[];
   hideBack?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="mb-4">
       {!hideBack && <BackButton href={resolveBackHref(breadcrumbs)} />}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-lg">{title}</h1>
+        <h1 className="text-lg">{t(title)}</h1>
         {breadcrumbs.length > 0 && (
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -25,14 +29,14 @@ export function PageTitle({
                   {i > 0 && <span aria-hidden>/</span>}
                   {item.href && !item.active ? (
                     <Link href={item.href} className="hover:text-primary">
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   ) : (
                     <span
                       aria-current={item.active ? "page" : undefined}
                       className={item.active ? "text-heading" : undefined}
                     >
-                      {item.label}
+                      {t(item.label)}
                     </span>
                   )}
                 </li>

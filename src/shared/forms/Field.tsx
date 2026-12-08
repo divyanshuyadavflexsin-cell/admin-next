@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/core/i18n";
 import { createContext, useContext, useId } from "react";
 import { cn } from "@/shared/utils/cn";
 
@@ -48,6 +49,7 @@ export function Field({
   className?: string;
   children: React.ReactNode;
 }) {
+  const t = useT();
   const id = useId();
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
@@ -57,7 +59,7 @@ export function Field({
     <FieldContext.Provider value={{ id, invalid: Boolean(error), describedBy }}>
       <div className={cn("space-y-1", className)}>
         <label htmlFor={id} className="block text-sm font-medium text-heading">
-          {label}
+          {t(label)}
           {required && (
             <span className="text-danger" aria-hidden>
               {" "}
@@ -68,12 +70,12 @@ export function Field({
         {children}
         {hint && !error && (
           <p id={hintId} className="text-xs text-muted">
-            {hint}
+            {t(hint)}
           </p>
         )}
         {error && (
           <p id={errorId} role="alert" className="text-xs text-danger">
-            {error}
+            {t(error)}
           </p>
         )}
       </div>

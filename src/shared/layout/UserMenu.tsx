@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/core/i18n";
 import { ChevronDown, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ import {
 export function UserMenu() {
   const user = useSessionStore((s) => s.user);
   const router = useRouter();
+  const t = useT();
   if (!user) return null;
 
   const signOut = async () => {
@@ -32,11 +34,11 @@ export function UserMenu() {
       <DropdownMenuContent>
         <DropdownMenuItem asChild>
           <Link href="/account-settings">
-            <Settings className="size-4" aria-hidden /> Account Management
+            <Settings className="size-4" aria-hidden /> {t("Account Management")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={signOut} className="text-danger">
-          <LogOut className="size-4" aria-hidden /> Logout
+          <LogOut className="size-4" aria-hidden /> {t("Logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

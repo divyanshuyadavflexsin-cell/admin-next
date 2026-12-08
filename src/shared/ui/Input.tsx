@@ -1,10 +1,12 @@
 "use client";
 
+import { useT } from "@/core/i18n";
 import { useFieldControl } from "@/shared/forms/Field";
 import { cn } from "@/shared/utils/cn";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   const field = useFieldControl();
+  const t = useT();
   return (
     <input
       className={cn(
@@ -13,6 +15,7 @@ export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInp
       )}
       {...field}
       {...props}
+      placeholder={props.placeholder ? t(props.placeholder) : undefined}
     />
   );
 }

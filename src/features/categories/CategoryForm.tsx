@@ -15,8 +15,8 @@ import { PageTitle } from "@/shared/layout/PageTitle";
 import { ImageUploader } from "@/shared/upload/ImageUploader";
 import { Button } from "@/shared/ui/Button";
 import { Card, CardBody } from "@/shared/ui/Card";
-import { Checkbox } from "@/shared/ui/Checkbox";
 import { Input } from "@/shared/ui/Input";
+import { MultiSelect } from "@/shared/ui/MultiSelect";
 import { Loader } from "@/shared/ui/Loader";
 import { Switch } from "@/shared/ui/Switch";
 import { Textarea } from "@/shared/ui/Textarea";
@@ -186,38 +186,27 @@ export function CategoryForm({
               <Input placeholder="Category Name" {...register("category_name")} />
             </Field>
 
-            <fieldset>
-              <legend className="mb-1 text-sm font-medium text-heading">
-                Attributes <span className="text-danger">*</span>
-              </legend>
+            <Field label="Attribute" required error={errors.attribute_id?.message}>
               <Controller
                 control={control}
                 name="attribute_id"
                 render={({ field }) => (
-                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {(attributes.data ?? []).map((a) => (
-                      <Checkbox
-                        key={a.id}
-                        label={a.attribute_name}
-                        checked={field.value.includes(a.id)}
-                        onChange={(e) =>
-                          field.onChange(
-                            e.target.checked
-                              ? [...field.value, a.id]
-                              : field.value.filter((id) => id !== a.id),
-                          )
-                        }
-                      />
-                    ))}
-                  </div>
+                  <MultiSelect
+                    aria-label="Attribute"
+                    options={(attributes.data ?? []).map((a) => ({
+                      value: String(a.id),
+                      label: a.attribute_name,
+                    }))}
+                    values={field.value.map(String)}
+                    onChange={(values) => field.onChange(values.map(Number))}
+                    allLabel="Select Attribute"
+                    chips
+                    searchPlaceholder="Search attribute..."
+                    emptyText="No attributes found"
+                  />
                 )}
               />
-              {errors.attribute_id && (
-                <p role="alert" className="mt-1 text-sm text-danger">
-                  {errors.attribute_id.message}
-                </p>
-              )}
-            </fieldset>
+            </Field>
 
             <fieldset>
               <legend className="mb-1 text-sm font-medium text-heading">Add features</legend>

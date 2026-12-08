@@ -23,5 +23,17 @@ export const fetchProducts: ListFetcher<Product> = async (params, signal) => {
   return { records: res.data ?? [], total: res.pagination?.total ?? 0 };
 };
 
+/** The products one attribute is assigned to (the same list, narrowed by the server). */
+export const attributeProductsKey = (attributeId: number) => `attribute-products-${attributeId}`;
+export const fetchProductsOfAttribute =
+  (attributeId: number): ListFetcher<Product> =>
+  async (params, signal) => {
+    const res = await http.get<ProductListResponse>(ENDPOINT.list, {
+      params: { ...toApiParams(params, { alphabet: true }), attribute_id: attributeId },
+      signal,
+    });
+    return { records: res.data ?? [], total: res.pagination?.total ?? 0 };
+  };
+
 export const deleteProduct = (id: number) =>
   http.delete<{ status: boolean; message?: string }>(ENDPOINT.remove(id));

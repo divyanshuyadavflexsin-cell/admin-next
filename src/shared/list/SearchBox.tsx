@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useT } from "@/core/i18n";
 import { Input } from "@/shared/ui/Input";
 
 /**
@@ -19,6 +20,7 @@ export function SearchBox({
   placeholder?: string;
   debounceMs?: number;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState(value);
   const [seen, setSeen] = useState(value);
   if (value !== seen) {
@@ -53,8 +55,8 @@ export function SearchBox({
         type="search"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        placeholder={placeholder}
-        aria-label={placeholder}
+        placeholder={t(placeholder)}
+        aria-label={t(placeholder)}
         className="pl-9"
       />
     </form>

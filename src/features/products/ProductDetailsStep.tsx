@@ -5,8 +5,8 @@ import { useRef } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Field } from "@/shared/forms/Field";
 import { RichTextEditor } from "@/shared/forms/RichTextEditor";
+import { Combobox } from "@/shared/ui/Combobox";
 import { Input } from "@/shared/ui/Input";
-import { NativeSelect } from "@/shared/ui/NativeSelect";
 import { Textarea } from "@/shared/ui/Textarea";
 import { ImageGuidelines } from "@/shared/upload/ImageGuidelines";
 import { ImageUploader } from "@/shared/upload/ImageUploader";
@@ -60,14 +60,23 @@ export function ProductDetailsStep() {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       <Field label="Store Name" required error={errors.store_id?.message}>
-        <NativeSelect wrapperClassName="block" {...register("store_id")}>
-          <option value="">Select Store</option>
-          {(stores.data ?? []).map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.store_name}
-            </option>
-          ))}
-        </NativeSelect>
+        <Controller
+          control={control}
+          name="store_id"
+          render={({ field }) => (
+            <Combobox
+              aria-label="Store Name"
+              placeholder="Select Store"
+              clearable
+              options={(stores.data ?? []).map((x) => ({
+                value: String(x.id),
+                label: x.store_name,
+              }))}
+              value={field.value ?? ""}
+              onChange={field.onChange}
+            />
+          )}
+        />
       </Field>
       <Field label="Product Name" required error={errors.product_name?.message}>
         <Input placeholder="Product Name" {...register("product_name")} />
@@ -85,14 +94,20 @@ export function ProductDetailsStep() {
         <Input placeholder="MPN" {...register("mpn")} />
       </Field>
       <Field label="Product Code Type">
-        <NativeSelect wrapperClassName="block" {...register("product_code_type")}>
-          <option value="">Select Product Code Type</option>
-          {PRODUCT_CODE_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </NativeSelect>
+        <Controller
+          control={control}
+          name="product_code_type"
+          render={({ field }) => (
+            <Combobox
+              aria-label="Product Code Type"
+              placeholder="Select Product Code Type"
+              clearable
+              options={PRODUCT_CODE_TYPES.map((t) => ({ value: t, label: t }))}
+              value={field.value ?? ""}
+              onChange={field.onChange}
+            />
+          )}
+        />
       </Field>
       <Field label="Tax on product (%)" error={errors.tax_on_product?.message}>
         <Input type="number" min="0" step="any" placeholder="Tax" {...register("tax_on_product")} />
@@ -104,14 +119,23 @@ export function ProductDetailsStep() {
         <Input placeholder="Keywords" {...register("keywords")} />
       </Field>
       <Field label="Discount type (Optional)">
-        <NativeSelect wrapperClassName="block" {...register("discount_type")}>
-          <option value="">Discount type</option>
-          {(discounts.data ?? []).map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.discount_type}
-            </option>
-          ))}
-        </NativeSelect>
+        <Controller
+          control={control}
+          name="discount_type"
+          render={({ field }) => (
+            <Combobox
+              aria-label="Discount type"
+              placeholder="Discount type"
+              clearable
+              options={(discounts.data ?? []).map((x) => ({
+                value: String(x.id),
+                label: x.discount_type,
+              }))}
+              value={field.value ?? ""}
+              onChange={field.onChange}
+            />
+          )}
+        />
       </Field>
       <Field label="Discount (Optional)" error={discountError ?? undefined}>
         <Input type="number" min="0" step="any" placeholder="Discount" {...register("discount")} />

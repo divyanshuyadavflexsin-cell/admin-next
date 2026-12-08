@@ -3,6 +3,7 @@
 import {
   ArrowUpToLine,
   Crown,
+  Globe,
   History,
   List,
   Plus,
@@ -20,6 +21,7 @@ import { cn } from "@/shared/utils/cn";
 import { accountItemsFor, accountNavFor, ITEM_HINT, type AccountItemId } from "./accountForm";
 import { AddPlanTab } from "./AddPlanTab";
 import { ChangePlanTab } from "./ChangePlanTab";
+import { LanguageTab } from "./LanguageTab";
 import { MembershipTab } from "./MembershipTab";
 import { PlansTab } from "./PlansTab";
 import { ProfileTab } from "./ProfileTab";
@@ -38,6 +40,7 @@ const MANAGED: AccountItemId[] = [
 const ICONS = {
   profile: User,
   security: Shield,
+  "language-settings": Globe,
   "add-plan": Plus,
   plans: List,
   membership: Crown,
@@ -95,6 +98,7 @@ export function AccountPage() {
             </div>
             {item.id === "profile" && <ProfileTab />}
             {item.id === "security" && <SecurityTab />}
+            {item.id === "language-settings" && <LanguageTab />}
             {item.id === "add-plan" && <AddPlanTab onAdded={() => setActive("plans")} />}
             {item.id === "plans" && <PlansTab />}
             {item.id === "membership" && <MembershipTab onOpen={setActive} />}

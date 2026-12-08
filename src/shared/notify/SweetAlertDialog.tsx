@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/core/i18n";
 import * as Dialog from "@radix-ui/react-dialog";
 import { cn } from "@/shared/utils/cn";
 
@@ -88,6 +89,7 @@ export function SweetAlertDialog({
   /** Escape, a click outside and the cancel button. */
   onCancel: () => void;
 }) {
+  const t = useT();
   const asks = cancelText !== undefined;
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onCancel()}>
@@ -102,11 +104,11 @@ export function SweetAlertDialog({
         >
           <AlertIconMark icon={icon} />
           <Dialog.Title className="px-4 pt-2 text-[1.875em] font-semibold leading-tight text-heading">
-            {title}
+            {t(title)}
           </Dialog.Title>
           {text && (
             <Dialog.Description className="mx-4 mt-3 whitespace-pre-line break-words text-[1.125em] font-normal">
-              {text}
+              {t(text)}
             </Dialog.Description>
           )}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -117,7 +119,7 @@ export function SweetAlertDialog({
               className="rounded px-[1.1em] py-[0.625em] text-base text-white shadow-none outline-none focus-visible:ring-4 focus-visible:ring-black/20"
               style={{ backgroundColor: confirmColor }}
             >
-              {confirmText}
+              {t(confirmText)}
             </button>
             {asks && (
               <button
@@ -126,7 +128,7 @@ export function SweetAlertDialog({
                 className="rounded px-[1.1em] py-[0.625em] text-base text-white outline-none focus-visible:ring-4 focus-visible:ring-black/20"
                 style={{ backgroundColor: cancelColor }}
               >
-                {cancelText}
+                {t(cancelText)}
               </button>
             )}
           </div>

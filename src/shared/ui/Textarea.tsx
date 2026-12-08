@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/core/i18n";
 import { useFieldControl } from "@/shared/forms/Field";
 import { cn } from "@/shared/utils/cn";
 
@@ -9,6 +10,7 @@ export function Textarea({
   ...props
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const field = useFieldControl();
+  const t = useT();
   return (
     <textarea
       rows={rows}
@@ -18,6 +20,7 @@ export function Textarea({
       )}
       {...field}
       {...props}
+      placeholder={props.placeholder ? t(props.placeholder) : undefined}
     />
   );
 }
