@@ -71,10 +71,14 @@ export function TemplateDialog({
       size="lg"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={save.isPending} onClick={handleSubmit((v) => save.mutate(v))}>
+          <Button
+            variant="navy"
+            disabled={save.isPending}
+            onClick={handleSubmit((v) => save.mutate(v))}
+          >
             Save
           </Button>
         </>

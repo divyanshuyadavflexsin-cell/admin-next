@@ -132,13 +132,17 @@ export function RoleForm({ roleId }: { roleId?: number }) {
               <div className="flex justify-end gap-3">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => router.push("/role-management/role-list")}
                 >
                   {readOnly ? "Back" : "Cancel"}
                 </Button>
                 {!readOnly && (
-                  <Button type="submit" disabled={save.isPending}>
+                  <Button
+                    type="submit"
+                    className="bg-[#153450] hover:bg-[#153450]/90"
+                    disabled={save.isPending}
+                  >
                     {editing ? "Update" : "Submit"}
                   </Button>
                 )}

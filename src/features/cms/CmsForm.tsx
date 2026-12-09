@@ -123,10 +123,10 @@ export function CmsForm({ pageId }: { pageId?: number }) {
               />
             </Field>
             <div className="flex gap-2">
-              <Button onClick={submit} disabled={save.isPending}>
+              <Button variant="navy" onClick={submit} disabled={save.isPending}>
                 {editing ? "Update" : "Submit"}
               </Button>
-              <Button variant="outline" onClick={done}>
+              <Button variant="secondary" onClick={done}>
                 Cancel
               </Button>
             </div>

@@ -195,7 +195,7 @@ function CardForm({
             />
           </Field>
         </div>
-        <Button disabled={saving || !stripe} onClick={submit}>
+        <Button variant="navy" disabled={saving || !stripe} onClick={submit}>
           Add Card
         </Button>
       </form>

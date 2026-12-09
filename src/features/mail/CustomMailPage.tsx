@@ -234,14 +234,14 @@ export function CustomMailPage() {
               />
             </Field>
             <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-              <Button onClick={submit} disabled={send.isPending}>
+              <Button variant="navy" onClick={submit} disabled={send.isPending}>
                 {everyone
                   ? "Broadcast to All"
                   : chosen.length > 0
                     ? `Send to ${chosen.length} ${chosen.length === 1 ? "User" : "Users"}`
                     : "Send"}
               </Button>
-              <Button variant="outline" onClick={cancel} disabled={send.isPending}>
+              <Button variant="secondary" onClick={cancel} disabled={send.isPending}>
                 Cancel
               </Button>
             </div>

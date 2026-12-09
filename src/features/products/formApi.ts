@@ -118,7 +118,17 @@ export async function importProducts(storeId: number, file: File) {
   const form = new FormData();
   form.append("store_id", String(storeId));
   form.append("excel", file);
-  return http.post<ImportResult>("import/product", form);
+  const res = await http.post<Partial<ImportResult> & Pick<ImportResult, "status" | "message">>(
+    "import/product",
+    form,
+  );
+  // A refusal ("select a store", "no products found") comes with just a message: fill in what the page reads.
+  return {
+    ...res,
+    data: res.data ?? [],
+    validation_errors: res.validation_errors ?? [],
+    summary: res.summary ?? { total_processed: 0, total_errors: 0, total_duplicates: 0 },
+  };
 }
 
 export async function fetchTemplateUrl(kind: "csv" | "excel") {

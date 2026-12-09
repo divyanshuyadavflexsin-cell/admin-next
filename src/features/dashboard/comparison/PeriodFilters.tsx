@@ -146,6 +146,7 @@ export function PeriodFilters({
         </Field>
         <Field label="Age Group">
           <NativeSelect
+            className="w-full"
             value={value.ageGroup}
             onChange={(e) => onChange({ ageGroup: e.target.value })}
           >

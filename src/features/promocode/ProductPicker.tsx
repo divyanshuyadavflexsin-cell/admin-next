@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
@@ -16,8 +16,7 @@ const label = (p: {
   product_id: number;
 }) => p.product_name ?? p.product_sku ?? `Product ${p.product_id}`;
 
-/** Search the products you may use and tick the ones the promo code applies to. What is picked stays on top, so it is
- * seen (and can be removed) whatever the search shows. Angular loaded every page into a scrolling grid and
+/** Search the products you may use and tick the ones the promo code applies to. Picked cards show a tick. Angular loaded every page into a scrolling grid and
  * selected by dragging a rectangle. */
 export function ProductPicker({
   value,
@@ -52,37 +51,15 @@ export function ProductPicker({
     <div
       className={cn("space-y-3 rounded-md border p-3", invalid ? "border-danger" : "border-border")}
     >
-      {value.length > 0 && (
-        <ul aria-label="Selected products" className="flex flex-wrap gap-2">
-          {value.map((p) => (
-            <li
-              key={p.id}
-              className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 pl-3 pr-1 text-sm"
-            >
-              {p.label}
-              <button
-                type="button"
-                onClick={() => onChange(value.filter((x) => x.id !== p.id))}
-                aria-label={`Remove ${p.label}`}
-                className="rounded-full p-1 hover:bg-primary/20"
-              >
-                <X className="size-3" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input
-          type="search"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          placeholder="Search products by name or SKU"
-          aria-label="Search products"
-          className="max-w-sm"
-        />
-        <span className="text-sm text-muted">{value.length} selected</span>
-      </div>
+      <Input
+        type="search"
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+        placeholder="Search products..."
+        aria-label="Search products"
+        className="w-full"
+      />
+      <p className="text-right text-sm text-muted">{value.length} selected</p>
 
       {pages.isError ? (
         <p role="alert" className="text-sm text-danger">
@@ -96,7 +73,7 @@ export function ProductPicker({
       ) : products.length === 0 ? (
         <p className="text-sm text-muted">No products found.</p>
       ) : (
-        <ul className="grid max-h-96 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid max-h-[40rem] grid-cols-2 gap-4 overflow-y-auto p-1 sm:grid-cols-3 md:grid-cols-6">
           {products.map((p) => {
             const on = picked.has(p.product_id);
             return (
@@ -104,31 +81,50 @@ export function ProductPicker({
                 <button
                   type="button"
                   aria-pressed={on}
+                  aria-label={label(p)}
                   onClick={() => toggle(p.product_id, label(p))}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-md border p-2 text-left text-sm",
-                    on ? "border-primary bg-primary/5" : "border-border hover:bg-surface-muted",
+                    "flex h-full min-h-[180px] w-full flex-col rounded-lg border-2 p-2.5 text-center transition",
+                    on
+                      ? "border-[#28a745] bg-[#f8fff9]"
+                      : "border-[#e0e0e0] hover:border-[#007bff] hover:shadow-[0_2px_8px_rgba(0,123,255,0.2)]",
                   )}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- stored pictures come from the API host */}
-                  <img
-                    src={p.featured_image_url ?? NO_IMAGE}
-                    alt=""
-                    onError={(e) => {
-                      if (!e.currentTarget.src.endsWith(NO_IMAGE)) e.currentTarget.src = NO_IMAGE;
-                    }}
-                    className="size-12 shrink-0 rounded object-cover"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium" title={label(p)}>
+                  <span className="relative mb-2 block aspect-square w-full overflow-hidden rounded">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- stored pictures come from the API host */}
+                    <img
+                      src={p.featured_image_url ?? NO_IMAGE}
+                      alt=""
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith(NO_IMAGE)) e.currentTarget.src = NO_IMAGE;
+                      }}
+                      className="size-full object-cover"
+                    />
+                    {on && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-[rgba(40,167,69,0.8)]">
+                        <Check className="size-5 text-white" aria-hidden />
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-auto flex flex-col">
+                    <span
+                      className="mb-1 line-clamp-2 min-h-[34px] break-words text-[13px] font-medium leading-[1.3] text-[#333]"
+                      title={label(p)}
+                    >
+                      <strong>Product Name - </strong>
                       {label(p)}
                     </span>
-                    <span className="block truncate text-muted">SKU: {p.product_sku ?? "N/A"}</span>
-                    <span className="block truncate text-muted">
-                      {p.product_store?.store_name ?? "N/A"}
+                    <span className="mb-0.5 text-[11px] italic text-[#666]">
+                      <strong>SKU - </strong>
+                      {p.product_sku ?? "N/A"}
                     </span>
+                    {p.product_store?.store_name && (
+                      <span className="mt-0.5 text-[10px] font-medium text-[#28a745]">
+                        <strong>Branch - </strong>
+                        {p.product_store.store_name}
+                      </span>
+                    )}
                   </span>
-                  {on && <Check className="size-4 shrink-0 text-primary" aria-hidden />}
                 </button>
               </li>
             );
@@ -137,8 +133,9 @@ export function ProductPicker({
       )}
       {pages.hasNextPage && (
         <Button
-          variant="outline"
+          variant="primary"
           size="sm"
+          className="bg-[#153450] hover:bg-[#153450]/90"
           onClick={() => void pages.fetchNextPage()}
           disabled={pages.isFetchingNextPage}
         >

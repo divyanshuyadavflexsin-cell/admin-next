@@ -52,27 +52,6 @@ export function AttributeValuesPage({ attributeId }: { attributeId: number }) {
       cell: (v) => v.attribute_value_name,
     },
     {
-      key: "product",
-      header: "Product",
-      sortKey: "product_name",
-      cell: (v) => (v.product_name ? `${v.product_name}${v.gtin ? ` (${v.gtin})` : ""}` : "-"),
-    },
-    {
-      key: "image",
-      header: "Image",
-      cell: (v) =>
-        v.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- stored pictures of unknown size, some are data URLs
-          <img
-            src={v.image_url}
-            alt={v.attribute_value_name}
-            className="size-10 rounded-md border border-border object-cover"
-          />
-        ) : (
-          "-"
-        ),
-    },
-    {
       key: "created",
       header: "Created At",
       sortKey: "created_at",
@@ -81,8 +60,9 @@ export function AttributeValuesPage({ attributeId }: { attributeId: number }) {
     {
       key: "actions",
       header: "Action",
+      className: "w-px whitespace-nowrap text-center",
       cell: (v) => (
-        <div className="flex gap-2">
+        <div className="flex justify-center gap-2">
           <Can module={MODULE} action="EDIT">
             <Button
               size="sm"

@@ -74,7 +74,7 @@ export function AttributeForm({ attributeId }: { attributeId?: number }) {
               <Field label="Attribute Name" required error={errors.attribute_name?.message}>
                 <Input placeholder="Attribute Name" {...register("attribute_name")} />
               </Field>
-              <Button type="submit" disabled={save.isPending}>
+              <Button type="submit" variant="navy" disabled={save.isPending}>
                 {title}
               </Button>
             </form>

@@ -1,14 +1,14 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Eye, EyeOff, Play } from "lucide-react";
+import { Calendar, CalendarClock, CalendarDays, Eye, EyeOff, Play } from "lucide-react";
 import { useState } from "react";
 import { useSessionStore } from "@/core/auth";
 import { notify } from "@/shared/notify/notifier";
 import { Button } from "@/shared/ui/Button";
 import { Card, CardBody } from "@/shared/ui/Card";
 import { Loader } from "@/shared/ui/Loader";
-import { Tabs } from "@/shared/ui/Tabs";
+import { cn } from "@/shared/utils/cn";
 import { fetchComparison } from "./api";
 import { ComparisonChart } from "./ComparisonChart";
 import {
@@ -23,10 +23,13 @@ import { PeriodFilters } from "./PeriodFilters";
 import { PeriodInputs } from "./PeriodInputs";
 
 const TYPES = [
-  { id: "custom", label: "Custom Dates" },
-  { id: "month", label: "Month" },
-  { id: "year", label: "Year" },
+  { id: "custom", label: "Custom Dates", Icon: Calendar },
+  { id: "month", label: "Month", Icon: CalendarDays },
+  { id: "year", label: "Year", Icon: CalendarClock },
 ] as const;
+
+/** The navy of the old admin's primary buttons. */
+const NAVY = "bg-[#153450] text-white hover:bg-[#153450]/90";
 
 /** Sales of one period, or of two side by side, with filters for each (Angular "Sales Matrics by Category"). */
 export function ComparisonCard() {
@@ -85,16 +88,29 @@ export function ComparisonCard() {
 
         <div className="space-y-1">
           <span className="text-sm font-medium text-heading">Date Range</span>
-          <Tabs
-            tabs={TYPES}
-            value={type}
-            onChange={(next) => {
-              setType(next);
-              setProblem(null);
-            }}
-            justified
-            label="Kind of comparison"
-          />
+          <div role="tablist" aria-label="Kind of comparison" className="flex gap-2">
+            {TYPES.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                role="tab"
+                type="button"
+                aria-selected={type === id}
+                onClick={() => {
+                  setType(id);
+                  setProblem(null);
+                }}
+                className={cn(
+                  "flex flex-1 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm",
+                  type === id
+                    ? "border-[#153450] bg-[#153450] text-white"
+                    : "border-primary bg-surface text-primary hover:bg-primary hover:text-primary-foreground",
+                )}
+              >
+                <Icon className="size-4" aria-hidden />
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -104,7 +120,7 @@ export function ComparisonCard() {
           )}
         </div>
 
-        <div className={withSecond ? "grid gap-4 lg:grid-cols-2" : "grid gap-4"}>
+        <div className="grid gap-4 lg:grid-cols-2">
           <PeriodFilters
             title="Period 1 Filters"
             value={filters[0]}
@@ -121,11 +137,12 @@ export function ComparisonCard() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex justify-center">
           <Button
             type="button"
             variant={withSecond ? "primary" : "outline"}
             size="sm"
+            className={withSecond ? NAVY : "border-secondary text-secondary"}
             onClick={() => setWithSecond((on) => !on)}
           >
             {withSecond ? (
@@ -134,6 +151,11 @@ export function ComparisonCard() {
               <Eye className="size-4" aria-hidden />
             )}
             {withSecond ? "Hide Period 2" : "Compare Period 2"}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" className={NAVY} onClick={generate} disabled={comparison.isPending}>
+            <Play className="size-4" aria-hidden /> Generate
           </Button>
           {canPickVendors && (
             <label className="flex items-center gap-2 text-sm">
@@ -145,9 +167,6 @@ export function ComparisonCard() {
               Combine all vendors into one line
             </label>
           )}
-          <Button type="button" onClick={generate} disabled={comparison.isPending}>
-            <Play className="size-4" aria-hidden /> Generate
-          </Button>
         </div>
         {problem && (
           <p role="alert" className="text-sm text-danger">

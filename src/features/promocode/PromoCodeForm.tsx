@@ -253,7 +253,13 @@ export function PromoCodeForm({ promoId }: { promoId?: number }) {
                 <Button type="button" variant="secondary" onClick={() => router.push(LIST)}>
                   Cancel
                 </Button>
-                <Button type="button" variant="primary" onClick={submit} disabled={busy}>
+                <Button
+                  type="button"
+                  variant="primary"
+                  className="bg-[#153450] hover:bg-[#153450]/90"
+                  onClick={submit}
+                  disabled={busy}
+                >
                   {title}
                 </Button>
               </div>

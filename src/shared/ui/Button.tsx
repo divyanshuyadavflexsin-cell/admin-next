@@ -12,6 +12,8 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+        /** The old admin's `btn btn-primary`: solid navy. */
+        navy: "bg-[#153450] text-white hover:bg-[#153450]/90",
         secondary: "bg-secondary text-white hover:bg-secondary/90",
         success: "bg-success text-white hover:bg-success/90",
         danger: "bg-danger text-white hover:bg-danger/90",
