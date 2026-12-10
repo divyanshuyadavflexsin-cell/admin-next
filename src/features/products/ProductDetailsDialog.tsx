@@ -73,10 +73,10 @@ export function ProductDetailsDialog({
       footer={
         product && (
           <>
-            <Button variant="secondary" size="sm" onClick={close}>
+            <Button variant="navy" size="sm" onClick={close}>
               Close
             </Button>
-            <Button asChild size="sm">
+            <Button asChild variant="navy" size="sm">
               <Link href={`/product/edit-product/${product.product_id}`}>Edit</Link>
             </Button>
           </>

@@ -39,7 +39,7 @@ export function Tabs<T extends string | number>({
           className={cn(
             "rounded-md px-4 py-2 text-center",
             justified && "flex-1",
-            value === tab.id ? "bg-primary text-primary-foreground" : "hover:bg-surface-muted",
+            value === tab.id ? "bg-[#153450] text-white" : "hover:bg-surface-muted",
           )}
         >
           {tab.label}

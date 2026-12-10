@@ -13,6 +13,7 @@ import { Loader } from "@/shared/ui/Loader";
 import { StatusDot } from "@/shared/ui/StatusDot";
 import { deleteProduct, fetchProducts, PRODUCTS_KEY } from "./api";
 import { ProductDetailsDialog } from "./ProductDetailsDialog";
+import { StoreViewDialog } from "@/features/stores/StoreViewDialog";
 import { StoreAddressDialog } from "./StoreAddressDialog";
 import type { Product, ProductStore } from "./types";
 
@@ -23,6 +24,7 @@ export function ProductListPage() {
   const remove = useApiMutation({ run: deleteProduct, refresh: [[PRODUCTS_KEY]] });
   const [store, setStore] = useState<ProductStore | null>(null);
   const [details, setDetails] = useState<Product | null>(null);
+  const [viewingStore, setViewingStore] = useState<number | null>(null);
 
   async function onDelete(product: Product) {
     if (
@@ -153,7 +155,15 @@ export function ProductListPage() {
         emptyText="No Product available"
         alphabet
       />
-      <StoreAddressDialog store={store} onClose={() => setStore(null)} />
+      <StoreAddressDialog
+        store={store}
+        onClose={() => setStore(null)}
+        onViewStore={(id) => {
+          setStore(null);
+          setViewingStore(id);
+        }}
+      />
+      <StoreViewDialog storeId={viewingStore} onClose={() => setViewingStore(null)} />
       <ProductDetailsDialog product={details} onClose={() => setDetails(null)} />
     </>
   );

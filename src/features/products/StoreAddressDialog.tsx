@@ -1,5 +1,7 @@
 "use client";
 
+import { Can } from "@/core/auth";
+import { Button } from "@/shared/ui/Button";
 import { Modal } from "@/shared/ui/Modal";
 import type { ProductStore } from "./types";
 
@@ -7,9 +9,12 @@ import type { ProductStore } from "./types";
 export function StoreAddressDialog({
   store,
   onClose,
+  onViewStore,
 }: {
   store: ProductStore | null;
   onClose: () => void;
+  /** Opens the full details of the store (needs the Store VIEW permission). */
+  onViewStore: (storeId: number) => void;
 }) {
   const rows: [string, string | null | undefined][] = store
     ? [
@@ -26,7 +31,25 @@ export function StoreAddressDialog({
       ]
     : [];
   return (
-    <Modal open={store !== null} onOpenChange={(open) => !open && onClose()} title="Store Address">
+    <Modal
+      open={store !== null}
+      onOpenChange={(open) => !open && onClose()}
+      title="Store Address"
+      footer={
+        <>
+          <Button variant="navy" onClick={onClose}>
+            Close
+          </Button>
+          {store && (
+            <Can module="Store" action="VIEW">
+              <Button variant="navy" onClick={() => onViewStore(store.id)}>
+                View Store
+              </Button>
+            </Can>
+          )}
+        </>
+      }
+    >
       <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-2">
         {rows
           .filter(([, value]) => value)
