@@ -1,8 +1,7 @@
 "use client";
 
-import { Boxes, Eye, List, Pencil, Plus, Trash2 } from "lucide-react";
+import { Boxes, List, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { Can } from "@/core/auth";
 import { DELETE_CONFIRM, useConfirm } from "@/shared/confirm/ConfirmProvider";
 import { useApiMutation } from "@/shared/hooks/useApiMutation";
@@ -11,14 +10,12 @@ import { ServerListTable } from "@/shared/list/ServerListTable";
 import { Button } from "@/shared/ui/Button";
 import { Loader } from "@/shared/ui/Loader";
 import { ATTRIBUTES_KEY, deleteAttribute, fetchAttributes } from "./api";
-import { AttributeProductsDialog } from "./AttributeProductsDialog";
 import type { Attribute } from "./types";
 
 const MODULE = "Product Attribute";
 
 export function AttributeListPage() {
   const confirm = useConfirm();
-  const [viewing, setViewing] = useState<Attribute | null>(null);
   const remove = useApiMutation({ run: deleteAttribute, refresh: [[ATTRIBUTES_KEY]] });
 
   async function onDelete(attribute: Attribute) {
@@ -47,41 +44,6 @@ export function AttributeListPage() {
       className: "w-px whitespace-nowrap text-center",
       cell: (a) => (
         <div className="flex justify-center gap-2">
-          <Can module={MODULE} action="VIEW">
-            <Button
-              asChild
-              size="sm"
-              variant="success"
-              aria-label={`Values of ${a.attribute_name}`}
-              title="Attribute value"
-            >
-              <Link href={`/attribute/attribute-value/${a.id}`}>
-                <List className="size-4" aria-hidden />
-              </Link>
-            </Button>
-          </Can>
-          <Can module="Product" action="VIEW">
-            <Button
-              asChild
-              size="sm"
-              variant="outline"
-              aria-label={`View products of ${a.attribute_name}`}
-              title="View products"
-            >
-              <Link href={`/attribute/attribute-products/${a.id}`}>
-                <Boxes className="size-4" aria-hidden />
-              </Link>
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              aria-label={`Show products of ${a.attribute_name}`}
-              title="Show products"
-              onClick={() => setViewing(a)}
-            >
-              <Eye className="size-4" aria-hidden />
-            </Button>
-          </Can>
           <Can module={MODULE} action="EDIT">
             <Button
               asChild
@@ -104,6 +66,32 @@ export function AttributeListPage() {
               title="Delete"
             >
               <Trash2 className="size-4" aria-hidden />
+            </Button>
+          </Can>
+          <Can module="Product" action="VIEW">
+            <Button
+              asChild
+              size="sm"
+              variant="secondary"
+              aria-label={`View products of ${a.attribute_name}`}
+              title="View products"
+            >
+              <Link href={`/attribute/attribute-products/${a.id}`}>
+                <Boxes className="size-4" aria-hidden />
+              </Link>
+            </Button>
+          </Can>
+          <Can module={MODULE} action="VIEW">
+            <Button
+              asChild
+              size="sm"
+              variant="success"
+              aria-label={`Values of ${a.attribute_name}`}
+              title="Attribute value"
+            >
+              <Link href={`/attribute/attribute-value/${a.id}`}>
+                <List className="size-4" aria-hidden />
+              </Link>
             </Button>
           </Can>
         </div>
@@ -131,7 +119,6 @@ export function AttributeListPage() {
         getRowId={(a) => a.id}
         emptyText="No product attribute created yet"
       />
-      <AttributeProductsDialog attribute={viewing} onClose={() => setViewing(null)} />
     </>
   );
 }
