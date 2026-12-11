@@ -146,13 +146,21 @@ function TopLevelItem({
           aria-hidden
         />
       </button>
-      {expanded && (
-        <ul className="pb-1">
+      {/* Always mounted so the height can glide (the old admin's `height .35s ease`); `inert` keeps a closed list out of
+          the tab order and away from screen readers. */}
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows] duration-[350ms] ease-in-out motion-reduce:transition-none",
+          expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+        inert={!expanded}
+      >
+        <ul className="min-h-0 overflow-hidden after:block after:h-1 after:content-['']">
           {item.subItems.map((sub) => (
             <SubItem key={`${sub.label}-${sub.link}`} item={sub} pathname={pathname} />
           ))}
         </ul>
-      )}
+      </div>
     </li>
   );
 }
